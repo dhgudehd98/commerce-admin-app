@@ -1,12 +1,14 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
-import LoginPage from '../pages/login/LoginPage'
+import AuthPage from '../pages/auth/AuthPage'
+import ProductPage from '../pages/product/ProductPage'
 
 export function Router() {
   return (
     <BrowserRouter>
       <Routes>
         {/* 공개 페이지 */}
-        <Route path="/" element={<LoginPage />} />
+        <Route path="/" element={<AuthPage />} />
+        <Route path="/product/list" element={<ProductPage />} />
         {/* <Route path="/auth/login" element={<LoginPage />} /> */}
         {/* <Route path="/auth/signup" element={<SignupPage />} /> */}
 
