@@ -1,16 +1,12 @@
 import { useState, KeyboardEvent } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
-import axios from 'axios'
-import '../../css/login/LoginPage.css'
+import { useAuthStore } from '../../api/store/authStore'
+import { loginApi } from '../../api/auth/Auth'
+import '../../css/auth/AuthPage.css'
 
-interface LoginResponse {
-  result: string
-  token: string
-  message: string
-}
-
-function LoginPage() {
+function AuthPage() {
   const navigate = useNavigate()
+  const setAccessToken = useAuthStore((state) => state.setAccessToken)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [errorMsg, setErrorMsg] = useState('')
@@ -26,16 +22,13 @@ function LoginPage() {
     setErrorMsg('')
 
     try {
-      const { data } = await axios.post<LoginResponse>('/api/login', {
-        email,
-        password,
-      })
+      const data = await loginApi({ email, password })
 
-      if (data.result === 'Y') {
-        // TODO: 토큰을 전역 상태(zustand 등)에 저장
-        navigate('/main')
+      if (data.result === 'Y' && data.token) {
+        setAccessToken(data.token)
+        navigate('/product/list')
       } else {
-        setErrorMsg(data.message)
+        setErrorMsg(data.message ?? '로그인 중 오류가 발생했습니다.')
       }
     } catch (e) {
       setErrorMsg('로그인 중 오류가 발생했습니다.')
@@ -133,4 +126,4 @@ function LoginPage() {
   )
 }
 
-export default LoginPage
+export default AuthPage
