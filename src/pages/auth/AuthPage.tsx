@@ -27,7 +27,7 @@ function AuthPage() {
 
       if (data.result === 'Y' && data.token) {
         setAccessToken(data.token)
-        navigate('/product/list')
+        navigate('/')
       } else {
         setErrorMsg(data.message ?? '로그인 중 오류가 발생했습니다.')
       }
