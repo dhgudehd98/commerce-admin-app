@@ -5,11 +5,21 @@ import { useAuthStore } from './api/store/authStore'
 function App() {
     const [ready , setReady] = useState(false)
     const refreshAccessToken = useAuthStore((state) => state.refreshAccessToken)
+    const location = window.location.pathname
 
     useEffect(() => {
-        refreshAccessToken()
-            .then(() => setReady(true))
-            .catch(() => setReady(true))
+
+      if(location == '/' || location == '/auth/join'){
+        setReady(true)
+        return
+      }
+      refreshAccessToken()
+          .then(() => setReady(true))
+          .catch(() => {
+            alert('세션이 만료되었습니다. 다시 로그인해주세요.')
+            window.location.href = '/'
+            setReady(true)
+          })
     }, [])
 
     if (!ready) return null;
