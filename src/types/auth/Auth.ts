@@ -8,3 +8,8 @@ export interface LoginRequestDto{
     email:string
     password:string
 }
+
+export interface LogoutResponseDto{
+    result:string
+    message:string
+}

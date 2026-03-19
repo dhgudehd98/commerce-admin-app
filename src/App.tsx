@@ -9,7 +9,7 @@ function App() {
 
     useEffect(() => {
 
-      if(location == '/' || location == '/auth/join'){
+      if(location == '/' || location == '/auth/join' || location == '/auth/logout'){
         setReady(true)
         return
       }
