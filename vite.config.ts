@@ -9,7 +9,7 @@ export default defineConfig({
     port: 5173,
     strictPort: true,
     proxy: {
-      "/auth": { target: BACKEND_URL, changeOrigin: true, secure: false },
+      "/auth/login": { target: BACKEND_URL, changeOrigin: true, secure: false },
       "/member": { target: BACKEND_URL, changeOrigin: true, secure: false },
       "/gift": { target: BACKEND_URL, changeOrigin: true, secure: false },
       "/api": { target: BACKEND_URL, changeOrigin: true, secure: false },
