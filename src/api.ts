@@ -33,6 +33,7 @@ api.interceptors.response.use(
     if (!original) return Promise.reject(err)
 
     if (err.response?.status === 401 && !original._retry) {
+      console.log('response : ');
       original._retry = true
 
       try {
@@ -48,8 +49,9 @@ api.interceptors.response.use(
         original.headers.Authorization = `Bearer ${newToken}`
         return api(original)
       } catch (e) {
+        console.log('interceptor 실행 ');
         refreshing = null
-        useAuthStore.getState().clear()
+        useAuthStore.getState().clear(true)
         return Promise.reject(e)
       }
     }
