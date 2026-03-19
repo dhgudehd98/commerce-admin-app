@@ -7,9 +7,8 @@ export function Router() {
     <BrowserRouter>
       <Routes>
         {/* 공개 페이지 */}
-        <Route path="/" element={<AuthPage />} />
-        <Route path="/product/list" element={<ProductPage />} />
-        {/* <Route path="/auth/login" element={<LoginPage />} /> */}
+        <Route path="/auth" element={<AuthPage />} />
+        <Route path="/" element={<ProductPage />} />
         {/* <Route path="/auth/signup" element={<SignupPage />} /> */}
 
         {/* 로그인 필요한 페이지 */}

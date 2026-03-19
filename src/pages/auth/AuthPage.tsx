@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom'
 import { useAuthStore } from '../../api/store/authStore'
 import { loginApi } from '../../api/auth/Auth'
 import '../../css/auth/AuthPage.css'
+import  axios  from 'axios'
 
 function AuthPage() {
   const navigate = useNavigate()
@@ -31,7 +32,11 @@ function AuthPage() {
         setErrorMsg(data.message ?? '로그인 중 오류가 발생했습니다.')
       }
     } catch (e) {
-      setErrorMsg('로그인 중 오류가 발생했습니다.')
+      if (axios.isAxiosError(e) && e.response?.data) {
+        setErrorMsg(e.response.data.message)  // 서버에서 내려온 message 사용
+      } else {
+        setErrorMsg('로그인 중 오류가 발생했습니다.')
+      }
     } finally {
       setLoading(false)
     }
