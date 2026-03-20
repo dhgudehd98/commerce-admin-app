@@ -10,6 +10,7 @@ export default defineConfig({
     strictPort: true,
     proxy: {
       "/auth/login": { target: BACKEND_URL, changeOrigin: true, secure: false },
+      "/auth/logout": { target: BACKEND_URL, changeOrigin: true, secure: false },
       "/auth/refresh": { target: BACKEND_URL, changeOrigin: true, secure: false },
       "/product/list": { target: BACKEND_URL, changeOrigin: true, secure: false }
     },
