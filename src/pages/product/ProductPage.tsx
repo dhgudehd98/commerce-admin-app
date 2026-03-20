@@ -14,6 +14,7 @@ function ProductPage() {
   const [sort, setSort] = useState<string | undefined>(undefined)
   const [loading, setLoading] = useState(false)
   const [isModalOpen, setIsModalOpen] = useState(false)
+  const nickname = useAuthStore((state) => state.nickname)
   const accessToken = useAuthStore((state) => state.accessToken)
 
   const fetchProducts = async () => {
@@ -59,7 +60,7 @@ function ProductPage() {
           {accessToken ? (
              // 로그인 상태
              <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
-               <span>님</span>
+               <span className="nav-nickname">안녕하세요. {nickname}님</span>
                <button className="nav-search" onClick={logout}>로그아웃</button>
              </div>
            ) : (

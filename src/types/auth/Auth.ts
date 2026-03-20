@@ -2,6 +2,7 @@ export interface LoginResponseDto{
     result:string
     token:string
     message:string
+    nickname:string
 }
 
 export interface LoginRequestDto{

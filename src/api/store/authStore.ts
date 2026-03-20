@@ -2,6 +2,8 @@ import { create } from 'zustand'
 
 interface AuthState {
   accessToken: string | null
+  nickname: string | null
+  setNickname: (nickname:string) => void
   setAccessToken: (token: string) => void
   getAccessToken: () => string | null
   refreshAccessToken: () => Promise<string>
@@ -10,8 +12,10 @@ interface AuthState {
 
 export const useAuthStore = create<AuthState>((set, get) => ({
   accessToken: null,
+  nickname: null,
 
   setAccessToken: (token: string) => set({ accessToken: token }), // 여기에서 zustand 메모리에 accessToken에 대한 값 저장 
+  setNickname : (nickname:string) => set({nickname}),
 
   getAccessToken: () => get().accessToken,
 
@@ -27,7 +31,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     }
     const data = await res.json()
     const newToken = data.token
-    set({ accessToken: newToken })
+  
+    set({ accessToken: newToken, nickname: data.nickname ?? null })
     return newToken
   },
 

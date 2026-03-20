@@ -77,6 +77,12 @@ main {
   animation: fadeUp 0.5s cubic-bezier(0.16,1,0.3,1) both;
 }
 
+.nav-nickname {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
 @keyframes fadeUp {
   from { opacity: 0; transform: translateY(12px); }
   to   { opacity: 1; transform: translateY(0); }
