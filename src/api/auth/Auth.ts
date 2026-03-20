@@ -1,4 +1,6 @@
 import { api } from './../../api'
+import axios from 'axios'
+import { useAuthStore } from '../store/authStore'
 import type {
   LoginRequestDto,
   LoginResponseDto,
@@ -13,6 +15,12 @@ export const loginApi = async (body: LoginRequestDto): Promise<LoginResponseDto>
 
 // 로그아웃 
 export const logoutApi = async (): Promise<LogoutResponseDto> => {
-  const { data } = await api.post<LogoutResponseDto>('/auth/logout')
+  const accessToken = useAuthStore.getState().getAccessToken()
+  const { data } = await axios.post<LogoutResponseDto>('/auth/logout', {}, {
+    withCredentials: true,
+    headers: {
+      Authorization: `Bearer ${accessToken}`  // 로그아웃 시 , refresh 안되게 Header 값 직접 설정 
+    }
+  })
   return data
 }
