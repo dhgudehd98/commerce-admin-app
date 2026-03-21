@@ -2,7 +2,7 @@ import { defineConfig } from "vite";
 
 
 const BACKEND_URL = "http://localhost:8080";
-const BACKEND_URL_FLUX = "http://localhost:8081";
+const LLM_URL = "http://localhost:8081";
 
 export default defineConfig({
   server: {
@@ -16,7 +16,8 @@ export default defineConfig({
 
       //product
       "/product/list": { target: BACKEND_URL, changeOrigin: true, secure: false },
-      "/product/regist": { target: BACKEND_URL, changeOrigin: true, secure: false }
+      "/product/regist": { target: BACKEND_URL, changeOrigin: true, secure: false },
+      "/product/ai": { target: BACKEND_URL, changeOrigin: true, secure: false },
     },
   },
 });

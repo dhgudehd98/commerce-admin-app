@@ -6,7 +6,8 @@ import { useAuthStore } from '../../api/store/authStore'
 
 // api
 import { logoutApi } from '../../api/auth/Auth'
-import { getProductListApi, RegistProductApi } from '../../api/product/Product'
+import { getProductListApi, RegistProductApi, LLMProductApi } from '../../api/product/Product'
+
 
 // type 
 import type { ProductListResponseDto } from '../../types/product/Product'
@@ -23,6 +24,7 @@ function ProductPage() {
   const [isModalOpen, setIsModalOpen] = useState(false)
   const nickname = useAuthStore((state) => state.nickname)
   const accessToken = useAuthStore((state) => state.accessToken)
+ const [isLlmLoading, setLlmLoading] = useState(false)
 
   // 모달 state
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
@@ -65,9 +67,32 @@ function ProductPage() {
     }
   }
 
-  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
-    if (file) setPreviewUrl(URL.createObjectURL(file))
+  const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+      const file = e.target.files?.[0]
+      if (file) setPreviewUrl(URL.createObjectURL(file))
+
+      // AI로 작성하기가 체크된 경우 
+      if(isAiAnalysis){
+          setLlmLoading(true) // 이미지 분석중 overlay 출력 
+
+          try{
+            const response = await LLMProductApi(file!)
+            // ...prev : setForm에 존재하는 다른 값 Category에 대한 값들은 그대로 두고, 현재 요청 온 데이터들만 덮어씌운다는 의미 
+            setForm(prev => ({
+              ...prev,
+              productName : response.productName,
+              brandName : response.brandName,
+              description : response.description
+            }))
+          }catch(e){
+            console.log("[LLM] 상품 정보 가져오는 중에 에러 발생 Message : "  + e)
+          }finally{
+            setLlmLoading(false)
+          }
+
+
+      }
+
   }
 
   const handleChange = (
@@ -279,10 +304,23 @@ function ProductPage() {
 
             {/* 입력 폼 */}
             <div className="form-grid">
+
+              {isLlmLoading && (
+                <div style={{
+                  position: 'fixed', top: 0, left: 0, width: '100%', height: '100%',
+                  background: 'rgba(0,0,0,0.5)', zIndex: 9999,
+                  display: 'flex', justifyContent: 'center', alignItems: 'center'
+                }}>
+                  <div style={{ textAlign: 'center', color: 'white' }}>
+                    <p>AI가 상품 정보를 분석중입니다...</p>
+                  </div>
+                </div>
+              )}
               {/* AI로 작성하기 */}
+              
               <div className="form-group full">
-                <label className="auction-check-row" onClick={() => setIsAiAnalysis(!isAiAnalysis)}>
-                  <input type="checkbox" readOnly checked={isAiAnalysis} />
+                <label className="auction-check-row" onChange={() => setIsAiAnalysis(!isAiAnalysis)}>
+                  <input type="checkbox" checked={isAiAnalysis} />
                   <div className={`custom-checkbox ${isAiAnalysis ? 'checked' : ''}`} />
                   <span className="auction-check-label">AI로 작성하기</span>
                 </label>

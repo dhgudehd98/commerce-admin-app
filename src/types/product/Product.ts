@@ -34,3 +34,10 @@ export interface RegisterProductResponseDto{
   result: string
   message: string
 }
+
+// 상품 등록 LLM 응답 ResponseDto
+export interface LLMResponseDto{
+  productName : string 
+  brandName : string
+  description : string
+}

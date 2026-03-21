@@ -1,6 +1,6 @@
 import { api } from '../../api'
 import type 
-{ ProductPageResponseDto, RegisterProductRequestDto, RegisterProductResponseDto} 
+{ ProductPageResponseDto, RegisterProductRequestDto, RegisterProductResponseDto, LLMResponseDto} 
 from '../../types/product/Product'
 
 // 상품 출력
@@ -29,3 +29,16 @@ export const RegistProductApi = async (
   return data
 }
 
+export const LLMProductApi = async(
+  image : File
+) : Promise<LLMResponseDto> => {
+  const formData = new FormData()
+  formData.append('image', image)
+
+  const { data } = await api.post<LLMResponseDto>('/product/ai', formData, {
+    headers : { 'Content-Type' : 'multipart/form-data'},
+    timeout : 60000
+  })
+
+  return data
+}
