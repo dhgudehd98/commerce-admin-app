@@ -1,9 +1,16 @@
+//react
 import { useEffect, useState } from 'react'
-import { useAuthStore } from '../../api/store/authStore'
-import { logoutApi } from '../../api/auth/Auth'
-import { getProductListApi } from '../../api/product/Product'
-import type { ProductListResponseDto } from '../../types/product/Product'
 import { useNavigate } from 'react-router-dom'
+//token
+import { useAuthStore } from '../../api/store/authStore'
+
+// api
+import { logoutApi } from '../../api/auth/Auth'
+import { getProductListApi, RegistProductApi } from '../../api/product/Product'
+
+// type 
+import type { ProductListResponseDto } from '../../types/product/Product'
+//css
 import '../../css/product/ProductPage.css'
 
 function ProductPage() {
@@ -16,6 +23,20 @@ function ProductPage() {
   const [isModalOpen, setIsModalOpen] = useState(false)
   const nickname = useAuthStore((state) => state.nickname)
   const accessToken = useAuthStore((state) => state.accessToken)
+
+  // 모달 state
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null)
+  const [isAiAnalysis, setIsAiAnalysis] = useState(false)
+  const [isAuction, setIsAuction] = useState(false)
+  const [form, setForm] = useState({
+    productName: '',
+    brandName: '',
+    category: '',
+    description: '',
+    price: 0,
+    startDate: '',
+    endDate: '',
+  })
 
   const fetchProducts = async () => {
     setLoading(true)
@@ -44,6 +65,59 @@ function ProductPage() {
     }
   }
 
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (file) setPreviewUrl(URL.createObjectURL(file))
+  }
+
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
+  ) => {
+    setForm({ ...form, [e.target.id]: e.target.value })
+  }
+
+  const registProduct = async () => {
+    
+    //이미지 파일 가져오기 
+    const fileInput = document.querySelector<HTMLInputElement>('.image-upload-area input[type="file"]')
+    const image = fileInput?.files?.[0]
+
+    if(!image){
+      alert("이미지를 첨부해주세요.");
+      return
+    }
+
+    try{
+      const response = await RegistProductApi({
+        productName: form.productName,
+        brandName: form.brandName,
+        category: form.category,
+        description: form.description,
+        price: form.price,
+        isAuction: isAuction,
+        auctionStartDate: form.startDate,
+        auctionEndDate: form.endDate,
+      }, image)
+
+      if(response.result === 'Y'){
+        alert(response.message);
+      }
+      else{
+        alert(response.message);
+      }
+    }catch(e){
+      console.error("상품 등록 실패 : " + e);
+    }
+  }
+
+  const handleModalClose = () => {
+    setIsModalOpen(false)
+    setPreviewUrl(null)
+    setIsAiAnalysis(false)
+    setIsAuction(false)
+    setForm({ productName: '', brandName: '', category: '', description: '', price: 0, startDate: '', endDate: '' })
+  }
+
   return (
     <div>
       {/* NAV */}
@@ -58,15 +132,13 @@ function ProductPage() {
             상품 등록
           </button>
           {accessToken ? (
-             // 로그인 상태
-             <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
-               <span className="nav-nickname">안녕하세요. {nickname}님</span>
-               <button className="nav-search" onClick={logout}>로그아웃</button>
-             </div>
-           ) : (
-             // 비로그인 상태
-             <button className="nav-search" onClick={() => navigate('/auth')}>로그인</button>
-           )}
+            <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+              <span className="nav-nickname">안녕하세요. {nickname}님</span>
+              <button className="nav-search" onClick={logout}>로그아웃</button>
+            </div>
+          ) : (
+            <button className="nav-search" onClick={() => navigate('/auth')}>로그인</button>
+          )}
         </div>
       </nav>
 
@@ -166,19 +238,154 @@ function ProductPage() {
       {/* 상품 등록 모달 */}
       {isModalOpen && (
         <div className="modal-overlay open" onClick={(e) => {
-          if (e.target === e.currentTarget) setIsModalOpen(false)
+          if (e.target === e.currentTarget) handleModalClose()
         }}>
           <div className="modal">
+            {/* 헤더 */}
             <div className="modal-header">
               <h2 className="modal-title">상품 등록<span>.</span></h2>
-              <button className="modal-close" onClick={() => setIsModalOpen(false)}>
+              <button className="modal-close" onClick={handleModalClose}>
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none"
                   viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
                 </svg>
               </button>
             </div>
-            <p style={{ color: 'var(--muted)', fontSize: '0.9rem' }}>상품 등록 폼은 별도 구현 예정</p>
+
+            {/* 이미지 업로드 */}
+            <div className="image-upload-area">
+              <input type="file" accept="image/*" onChange={handleImageChange} />
+              {previewUrl ? (
+                <img className="image-preview visible" src={previewUrl} alt="미리보기" />
+              ) : (
+                <div id="uploadPlaceholder">
+                  <div className="upload-icon">🖼️</div>
+                  <p className="upload-text"><strong>클릭하거나 드래그</strong>해서 이미지 업로드</p>
+                  <p className="upload-text" style={{ fontSize: '0.78rem', marginTop: '4px' }}>JPG, PNG, WEBP 지원</p>
+                </div>
+              )}
+            </div>
+
+            {/* 입력 폼 */}
+            <div className="form-grid">
+              {/* AI로 작성하기 */}
+              <div className="form-group full">
+                <label className="auction-check-row" onClick={() => setIsAiAnalysis(!isAiAnalysis)}>
+                  <input type="checkbox" readOnly checked={isAiAnalysis} />
+                  <div className={`custom-checkbox ${isAiAnalysis ? 'checked' : ''}`} />
+                  <span className="auction-check-label">AI로 작성하기</span>
+                </label>
+              </div>
+
+              {/* 상품명 */}
+              <div className="form-group full">
+                <label className="form-label">상품명</label>
+                <input
+                  type="text"
+                  className="form-input"
+                  id="productName"
+                  placeholder="상품명을 입력하세요"
+                  value={form.productName}
+                  onChange={handleChange}
+                />
+              </div>
+
+              {/* 브랜드 */}
+              <div className="form-group">
+                <label className="form-label">브랜드</label>
+                <input
+                  type="text"
+                  className="form-input"
+                  id="brandName"
+                  placeholder="브랜드명"
+                  value={form.brandName}
+                  onChange={handleChange}
+                />
+              </div>
+
+              {/* 카테고리 */}
+              <div className="form-group">
+                <label className="form-label">카테고리</label>
+                <select
+                  className="form-select"
+                  id="category"
+                  value={form.category}
+                  onChange={handleChange}
+                >
+                  <option value="">카테고리 선택</option>
+                  <option value="SHOES">신발</option>
+                  <option value="TOPS">상의</option>
+                  <option value="BOTTOMS">하의</option>
+                  <option value="OUTER">아우터</option>
+                  <option value="ACCESSORIES">악세서리</option>
+                  <option value="BAG">가방</option>
+                  <option value="ETC">기타</option>
+                </select>
+              </div>
+
+              {/* 설명 */}
+              <div className="form-group full">
+                <label className="form-label">설명</label>
+                <textarea
+                  className="form-textarea"
+                  id="description"
+                  placeholder="상품 설명을 입력하세요"
+                  value={form.description}
+                  onChange={handleChange}
+                />
+              </div>
+
+              {/* 가격 */}
+              <div className="form-group full">
+                <label className="form-label">가격 (원)</label>
+                <input
+                  type="number"
+                  className="form-input"
+                  id="price"
+                  placeholder="0"
+                  value={form.price}
+                  onChange={handleChange}
+                />
+              </div>
+
+              {/* 경매 체크 */}
+              <div className="form-group full">
+                <label className="auction-check-row">
+                  <input type="checkbox" checked={isAuction} onChange={() => setIsAuction(!isAuction)}/>
+                  <div className={`custom-checkbox ${isAuction ? 'checked' : ''}`} />
+                  <span className="auction-check-label">🔨 경매로 등록하기</span>
+                </label>
+              </div>
+
+              {/* 경매 날짜 */}
+              <div className={`auction-date-group ${isAuction ? 'open' : ''}`}>
+                <div className="form-group">
+                  <label className="form-label">경매 시작일</label>
+                  <input
+                    type="date"
+                    className="form-input"
+                    id="startDate"
+                    value={form.startDate}
+                    onChange={handleChange}
+                  />
+                </div>
+                <div className="form-group">
+                  <label className="form-label">경매 마감일</label>
+                  <input
+                    type="date"
+                    className="form-input"
+                    id="endDate"
+                    value={form.endDate}
+                    onChange={handleChange}
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* 제출 버튼 */}
+            <button className="modal-submit" onClick={registProduct}>
+              등록하기
+            </button>
           </div>
         </div>
       )}

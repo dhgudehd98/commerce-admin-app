@@ -9,10 +9,14 @@ export default defineConfig({
     port: 5173,
     strictPort: true,
     proxy: {
+      // auth
       "/auth/login": { target: BACKEND_URL, changeOrigin: true, secure: false },
       "/auth/logout": { target: BACKEND_URL, changeOrigin: true, secure: false },
       "/auth/refresh": { target: BACKEND_URL, changeOrigin: true, secure: false },
-      "/product/list": { target: BACKEND_URL, changeOrigin: true, secure: false }
+
+      //product
+      "/product/list": { target: BACKEND_URL, changeOrigin: true, secure: false },
+      "/product/regist": { target: BACKEND_URL, changeOrigin: true, secure: false }
     },
   },
 });
