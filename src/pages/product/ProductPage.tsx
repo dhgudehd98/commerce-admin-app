@@ -118,13 +118,24 @@ function ProductPage() {
     setForm({ productName: '', brandName: '', category: '', description: '', price: 0, startDate: '', endDate: '' })
   }
 
+  const registModalOpen = () =>{
+    // 로그인을 하지 않은 경우 상품 등록 모달 사용 불가 
+    if(accessToken == null){
+      alert("로그인 후 상품 등록이 가능합니다.");
+      return;
+    }
+    else{
+      setIsModalOpen(true);
+    }
+  }
+
   return (
     <div>
       {/* NAV */}
       <nav>
         <a href="/" className="nav-logo">MARKET<span>.</span></a>
         <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
-          <button className="register-btn" onClick={() => setIsModalOpen(true)}>
+          <button className="register-btn" onClick={registModalOpen}>
             <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none"
               viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
