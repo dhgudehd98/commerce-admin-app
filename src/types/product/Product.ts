@@ -1,3 +1,4 @@
+// 상품 리스트 ResponseDto
 export interface ProductListResponseDto {
   id: number
   name: string
@@ -14,4 +15,29 @@ export interface ProductPageResponseDto {
   totalPages: number
   totalElements: number
   number: number  
+}
+
+// 상품 등록 RequestDto
+export interface RegisterProductRequestDto{
+    productName: string
+    brandName:string
+    category:string
+    description:string
+    price:number
+    isAuction:boolean
+    auctionStartDate:string // LocalDate
+    auctionEndDate:string // LocalDate
+}
+
+// 상품 등록 ResponseDto
+export interface RegisterProductResponseDto{
+  result: string
+  message: string
+}
+
+// 상품 등록 LLM 응답 ResponseDto
+export interface LLMResponseDto{
+  productName : string 
+  brandName : string
+  description : string
 }
