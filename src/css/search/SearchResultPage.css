@@ -1,0 +1,255 @@
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600&display=swap');
+
+/* ===== NAV ===== */
+.search-result-nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(247, 247, 245, 0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid #e8e8e4;
+  padding: 0 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+}
+
+.search-result-nav-logo {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.6rem;
+  letter-spacing: 0.08em;
+  color: #111111;
+  text-decoration: none;
+}
+
+.search-result-nav-logo span { color: #ff3b30; }
+
+.search-result-nav-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.search-result-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #ffffff;
+  border: 1px solid #e8e8e4;
+  border-radius: 10px;
+  padding: 9px 18px;
+  color: #999990;
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-decoration: none;
+}
+
+.search-result-nav-link:hover { border-color: #111111; color: #111111; }
+
+/* ===== MAIN ===== */
+.search-result-main {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 52px 48px;
+}
+
+@keyframes srFadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== 페이지 헤더 ===== */
+.search-result-page-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 40px;
+  padding-bottom: 24px;
+  border-bottom: 2px solid #111111;
+  animation: srFadeUp 0.5s cubic-bezier(0.16,1,0.3,1) both;
+}
+
+.search-result-page-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(2.5rem, 4vw, 3.5rem);
+  letter-spacing: 0.06em;
+  color: #111111;
+  line-height: 1;
+}
+
+.search-result-page-title span { color: #ff3b30; }
+
+.search-result-meta {
+  font-size: 0.88rem;
+  color: #999990;
+  margin-top: 6px;
+}
+
+.search-result-meta strong {
+  color: #111111;
+  font-weight: 600;
+}
+
+.search-result-back-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: 1px solid #e8e8e4;
+  border-radius: 10px;
+  padding: 9px 18px;
+  color: #999990;
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-decoration: none;
+}
+
+.search-result-back-btn:hover { border-color: #111111; color: #111111; }
+
+/* ===== 상품 그리드 ===== */
+.search-result-product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 24px;
+}
+
+.search-result-product-card {
+  background: #ffffff;
+  border: 1px solid #e8e8e4;
+  border-radius: 14px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+  animation: srFadeUp 0.5s cubic-bezier(0.16,1,0.3,1) both;
+}
+
+.search-result-product-card:nth-child(1) { animation-delay: 0.04s; }
+.search-result-product-card:nth-child(2) { animation-delay: 0.08s; }
+.search-result-product-card:nth-child(3) { animation-delay: 0.12s; }
+.search-result-product-card:nth-child(4) { animation-delay: 0.16s; }
+.search-result-product-card:nth-child(5) { animation-delay: 0.20s; }
+.search-result-product-card:nth-child(6) { animation-delay: 0.24s; }
+
+.search-result-product-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 36px rgba(0,0,0,0.09);
+  border-color: #ccc;
+}
+
+.search-result-card-image-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background: #f0f0ec;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.search-result-card-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s;
+}
+
+.search-result-product-card:hover .search-result-card-image { transform: scale(1.04); }
+
+.search-result-card-image-placeholder {
+  font-size: 2.5rem;
+  color: #999990;
+}
+
+.search-result-card-body {
+  padding: 16px 18px 18px;
+  border-top: 1px solid #e8e8e4;
+}
+
+.search-result-card-brand {
+  font-size: 0.72rem;
+  color: #ff3b30;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 5px;
+}
+
+.search-result-card-name {
+  font-size: 0.95rem;
+  color: #111111;
+  font-weight: 500;
+  margin-bottom: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.search-result-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.search-result-card-price {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.15rem;
+  letter-spacing: 0.04em;
+  color: #111111;
+}
+
+.search-result-card-arrow {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #f0f0ec;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #999990;
+  transition: background 0.2s, color 0.2s;
+}
+
+.search-result-product-card:hover .search-result-card-arrow {
+  background: #111111;
+  color: #fff;
+}
+
+/* ===== 검색 결과 없을 때 ===== */
+.search-result-empty {
+  text-align: center;
+  padding: 100px 0;
+  color: #999990;
+}
+
+.search-result-empty-icon { font-size: 3rem; margin-bottom: 16px; }
+
+.search-result-empty-keyword {
+  font-size: 1.1rem;
+  color: #111111;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.search-result-empty p { font-size: 0.95rem; }
+
+/* ===== 경매 상태 뱃지 ===== */
+.status-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.status-badge.pending  { background: rgba(245,158,11,0.15);  color: #f59e0b; }
+.status-badge.progress { background: rgba(16,185,129,0.15);  color: #10b981; }
+.status-badge.closed   { background: rgba(107,114,128,0.15); color: #6b7280; }
