@@ -13,7 +13,7 @@ function App() {
       called.current = true
 
 
-      if( location == '/' || location == '/auth' || location == '/auth/join' || location == '/auth/logout'){
+      if(location == '/search' ||  location == '/' || location == '/auth' || location == '/auth/join' || location == '/auth/logout'){
         setReady(true)
         return
       }

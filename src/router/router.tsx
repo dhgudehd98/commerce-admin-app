@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import AuthPage from '../pages/auth/AuthPage'
 import ProductPage from '../pages/product/ProductPage'
+import SearchPage from '../pages/search/SearchPage'
 
 export function Router() {
   return (
@@ -9,6 +10,7 @@ export function Router() {
         {/* 공개 페이지 */}
         <Route path="/auth" element={<AuthPage />} />
         <Route path="/" element={<ProductPage />} />
+        <Route path="/search" element={<SearchPage />} />
         {/* <Route path="/auth/signup" element={<SignupPage />} /> */}
 
         {/* 로그인 필요한 페이지 */}

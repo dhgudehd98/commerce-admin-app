@@ -18,6 +18,11 @@ export default defineConfig({
       "/product/list": { target: BACKEND_URL, changeOrigin: true, secure: false },
       "/product/regist": { target: BACKEND_URL, changeOrigin: true, secure: false },
       "/product/ai": { target: BACKEND_URL, changeOrigin: true, secure: false },
+
+      // search
+      "/search/result": { target: BACKEND_URL, changeOrigin: true, secure: false },
+      "/search/autoCompletion": { target: BACKEND_URL, changeOrigin: true, secure: false },
+      "/search/ranking": { target: BACKEND_URL, changeOrigin: true, secure: false }
     },
   },
 });
