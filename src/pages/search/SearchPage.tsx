@@ -6,7 +6,7 @@ import { autoCompletionApi, rankingApi } from '../../api/search/Search'
 // type
 import type { AutoCompletionDto, RankingDto } from '../../types/search/Search'
 // css
-import '../../css/search/SearchPage.css'
+  import '../../css/search/SearchPage.css'
 
 function SearchPage() {
   const navigate = useNavigate()
@@ -75,6 +75,8 @@ function SearchPage() {
   }
 
   const doSearch = (q?: string) => {
+    console.log('클릭 이벤트 ')
+    console.log("입력 값 : " + q);
     const query = (q ?? keyword).trim()
     if (!query) return
     navigate(`/search/result?keyword=${encodeURIComponent(query)}`)
