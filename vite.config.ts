@@ -26,7 +26,10 @@ export default defineConfig({
       // search
       "/search/result": { target: BACKEND_URL, changeOrigin: true, secure: false },
       "/search/autoCompletion": { target: BACKEND_URL, changeOrigin: true, secure: false },
-      "/search/ranking": { target: BACKEND_URL, changeOrigin: true, secure: false }
+      "/search/ranking": { target: BACKEND_URL, changeOrigin: true, secure: false },
+
+      //notification
+      "/notification/subscribe": { target: BACKEND_URL, changeOrigin: true, secure: false }
     },
   },
 });
