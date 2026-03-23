@@ -221,7 +221,7 @@ function ProductPage() {
               <div
                 key={product.id}
                 className="product-card"
-                onClick={() => navigate(`/product/${product.id}`)}
+                onClick={() => navigate(`/product?productId=${product.id}`)}
               >
                 <div className="card-image-wrap">
                   {product.imageUrl ? (

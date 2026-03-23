@@ -15,9 +15,12 @@ export default defineConfig({
       "/auth/refresh": { target: BACKEND_URL, changeOrigin: true, secure: false },
 
       //product
+      // "/product": { target: BACKEND_URL, changeOrigin: true, secure: false },
       "/product/list": { target: BACKEND_URL, changeOrigin: true, secure: false },
       "/product/regist": { target: BACKEND_URL, changeOrigin: true, secure: false },
       "/product/ai": { target: BACKEND_URL, changeOrigin: true, secure: false },
+      "/product/wishList": { target: BACKEND_URL, changeOrigin: true, secure: false },
+      "^/product\\?": { target: BACKEND_URL, changeOrigin: true, secure: false, rewrite: (path) => path },
 
       // search
       "/search/result": { target: BACKEND_URL, changeOrigin: true, secure: false },
