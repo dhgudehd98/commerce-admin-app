@@ -84,7 +84,7 @@ function SearchResultPage() {
               <div
                 key={product.id}
                 className="search-result-product-card"
-                onClick={() => navigate(`/product/${product.id}`)}
+                onClick={() => navigate(`/product?productId=${product.id}`)}
               >
                 <div className="search-result-card-image-wrap">
                   {product.imageUrl ? (
