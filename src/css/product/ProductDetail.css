@@ -1,0 +1,235 @@
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+KR:wght@300;400;500;700&display=swap');
+
+/* ===== NAV ===== */
+.detail-nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: #fafafa;
+  border-bottom: 1px solid #e2e2e2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 40px;
+  height: 60px;
+}
+
+.detail-nav-logo {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.6rem;
+  letter-spacing: 0.08em;
+  color: #111111;
+  text-decoration: none;
+}
+
+.detail-nav-logo span { color: #e8432d; }
+
+.detail-nav-right {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.detail-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #ffffff;
+  border: 1px solid #e2e2e2;
+  border-radius: 10px;
+  padding: 9px 18px;
+  color: #aaaaaa;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-decoration: none;
+}
+
+.detail-nav-link:hover { border-color: #111111; color: #111111; }
+
+/* ===== BREADCRUMB ===== */
+.detail-breadcrumb {
+  padding: 16px 40px;
+  font-size: 12px;
+  color: #aaaaaa;
+  border-bottom: 1px solid #e2e2e2;
+}
+
+.detail-breadcrumb span { margin: 0 6px; }
+
+/* ===== PRODUCT WRAPPER ===== */
+.detail-product-wrapper {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 40px 40px 80px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 60px;
+  align-items: start;
+}
+
+/* ===== IMAGE SECTION ===== */
+.detail-main-image-wrap {
+  position: relative;
+  background: #f4f4f4;
+  border-radius: 4px;
+  overflow: hidden;
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.detail-main-image-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.detail-main-image-wrap:hover img { transform: scale(1.03); }
+
+.detail-image-placeholder {
+  font-size: 3rem;
+  color: #aaaaaa;
+}
+
+/* ===== INFO SECTION ===== */
+.detail-current-price {
+  font-size: 36px;
+  font-weight: 700;
+  letter-spacing: -1px;
+  color: #111111;
+  margin-bottom: 16px;
+}
+
+.detail-product-name-ko {
+  font-size: 15px;
+  font-weight: 500;
+  color: #111111;
+  margin-bottom: 4px;
+}
+
+.detail-product-name-en {
+  font-size: 13px;
+  color: #aaaaaa;
+  margin-bottom: 14px;
+}
+
+.detail-tag-row {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.detail-tag {
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-weight: 500;
+}
+
+.detail-tag-category { background: #f4f4f4; color: #666666; }
+
+.detail-section-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 22px;
+  letter-spacing: 2px;
+  padding: 20px 0 12px;
+  color: #111111;
+  border-top: 1px solid #e2e2e2;
+  margin-bottom: 8px;
+}
+
+.detail-description-text {
+  font-size: 14px;
+  line-height: 1.8;
+  color: #666666;
+  font-family: 'Noto Sans KR', sans-serif;
+  font-weight: 400;
+  margin-top: 8px;
+}
+
+.detail-meta-row {
+  display: flex;
+  gap: 24px;
+  padding: 14px 0;
+  border-top: 1px solid #e2e2e2;
+  border-bottom: 1px solid #e2e2e2;
+  font-size: 12px;
+  color: #666666;
+  margin-top: 16px;
+}
+
+.detail-meta-row span strong { color: #111111; font-weight: 600; }
+
+/* ===== ACTION BUTTONS ===== */
+.detail-action-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 20px 0;
+}
+
+.detail-btn-icon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  border: 1px solid #e2e2e2;
+  border-radius: 8px;
+  padding: 10px 16px;
+  cursor: pointer;
+  font-size: 11px;
+  color: #666666;
+  transition: all 0.2s;
+  font-family: 'Noto Sans KR', sans-serif;
+}
+
+.detail-btn-icon:hover { border-color: #111111; color: #111111; }
+.detail-icon { font-size: 18px; }
+.detail-count { font-size: 11px; color: #aaaaaa; }
+
+/* ===== AD BANNER ===== */
+.detail-ad-banner {
+  background: #f4f4f4;
+  border-radius: 8px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.detail-ad-icon {
+  width: 48px;
+  height: 48px;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  border-radius: 12px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+}
+
+.detail-ad-text strong { font-size: 13px; display: block; margin-bottom: 2px; }
+.detail-ad-text span { font-size: 12px; color: #666666; }
+.detail-ad-label {
+  margin-left: auto;
+  font-size: 10px;
+  color: #aaaaaa;
+  border: 1px solid #e8e8e8;
+  padding: 2px 5px;
+  border-radius: 2px;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+  .detail-product-wrapper { grid-template-columns: 1fr; gap: 32px; padding: 20px; }
+  .detail-nav { padding: 0 20px; }
+  .detail-breadcrumb { padding: 12px 20px; }
+  .detail-current-price { font-size: 28px; }
+}

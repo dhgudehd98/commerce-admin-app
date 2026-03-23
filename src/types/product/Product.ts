@@ -41,3 +41,19 @@ export interface LLMResponseDto{
   brandName : string
   description : string
 }
+
+// 상품 상세 정보 
+export interface ProductDetailResponseDto{
+  id : number
+  name : string // 상품명
+  brand: string  // 상품 브랜드명 
+  description : string 
+  price : number
+  imageUrl : string
+  wishListSize : number
+}
+
+export interface WishListResponseDto{
+  isWished : boolean
+  wishListSize: number
+}

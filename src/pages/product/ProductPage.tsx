@@ -57,6 +57,32 @@ function ProductPage() {
     fetchProducts()
   }, [page, sort])
 
+  // 로그인 후 , productList 도달 시 알림 메세지 전송 
+  useEffect(() => {
+    console.log("=== SSE 연결 ===")
+    if (!accessToken) return  // 로그인 안 되어 있으면 연결 안 함
+
+    const eventSource = new EventSource(`/notification/subscribe?token=${accessToken}`);
+
+    eventSource.addEventListener('connect', (e) => {
+      console.log('SSE 연결 완료:', e.data)
+    })
+
+    // name("notification")으로 보내는 이벤트 수신
+    eventSource.addEventListener('notification', (e) => {
+      console.log('알림 수신:', e.data)
+    })
+
+    eventSource.onerror = (e) => {
+      console.error('SSE 에러:', e)
+      eventSource.close()
+    }
+
+    return () => {
+      eventSource.close()
+    }
+  }, [accessToken])  // accessToken 바뀔 때마다 재실행
+
   const logout = async () => {
     try {
       await logoutApi()
@@ -221,7 +247,7 @@ function ProductPage() {
               <div
                 key={product.id}
                 className="product-card"
-                onClick={() => navigate(`/product/${product.id}`)}
+                onClick={() => navigate(`/product?productId=${product.id}`)}
               >
                 <div className="card-image-wrap">
                   {product.imageUrl ? (

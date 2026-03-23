@@ -1,6 +1,12 @@
 import { api } from '../../api'
 import type 
-{ ProductPageResponseDto, RegisterProductRequestDto, RegisterProductResponseDto, LLMResponseDto} 
+{ ProductPageResponseDto,
+  RegisterProductRequestDto, 
+  RegisterProductResponseDto, 
+  LLMResponseDto, 
+  ProductDetailResponseDto,
+  WishListResponseDto
+} 
 from '../../types/product/Product'
 
 // 상품 출력
@@ -40,5 +46,21 @@ export const LLMProductApi = async(
     timeout : 60000
   })
 
+  return data
+}
+
+// 상품 상세 조회
+export const GetProductDetailApi = async (id: number): Promise<ProductDetailResponseDto> => {
+  const { data } = await api.get<ProductDetailResponseDto>('/product/detail', {
+    params: { productId: id }
+  })
+  return data
+}
+ 
+// 위시리스트 토글
+export const WishListApi = async (id: number): Promise<WishListResponseDto> => {
+  const { data } = await api.post<WishListResponseDto>(`/product/wishList`, null, {
+    params : { productId : id}
+  })
   return data
 }
