@@ -30,7 +30,8 @@ function ProductDetailPage() {
       setProduct(null)
       try {
         const data = await GetProductDetailApi(Number(id))
-        console.log("상품 상세 응답 : " + data);
+        console.log("응답");
+        console.log(data);
         setProduct(data)
         setWishListSize(data.wishListSize)
       } catch (e) {

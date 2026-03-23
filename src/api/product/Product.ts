@@ -51,7 +51,7 @@ export const LLMProductApi = async(
 
 // 상품 상세 조회
 export const GetProductDetailApi = async (id: number): Promise<ProductDetailResponseDto> => {
-  const { data } = await api.get<ProductDetailResponseDto>('/product', {
+  const { data } = await api.get<ProductDetailResponseDto>('/product/detail', {
     params: { productId: id }
   })
   return data
@@ -59,7 +59,7 @@ export const GetProductDetailApi = async (id: number): Promise<ProductDetailResp
  
 // 위시리스트 토글
 export const WishListApi = async (id: number): Promise<WishListResponseDto> => {
-  const { data } = await api.post<WishListResponseDto>(`/product/wishList`,{
+  const { data } = await api.post<WishListResponseDto>(`/product/wishList`, null, {
     params : { productId : id}
   })
   return data
