@@ -9,24 +9,29 @@ function App() {
     const called = useRef(false)
 
     useEffect(() => {
-      if (called.current) return  // ← 중복 실행 방지
+      if (called.current) return
       called.current = true
-
-
-      if(location == '/search' ||  location == '/' || location == '/auth' || location == '/auth/join' || location == '/auth/logout'){
-        setReady(true)
-        return
-      }
+        
+      const publicPaths = ['/', '/search', '/auth', '/auth/join', '/auth/logout']
+      const isPublic = publicPaths.some(path => location === path)
+        || location.startsWith('/search')
+        || location.startsWith('/product')
+        
       refreshAccessToken()
-          .then(() => {
-            setReady(true)
-          })
-          .catch(() => {
-            alert('세션이 만료되었습니다. 다시 로그인해주세요.')
-            window.location.href = '/auth'
-            setReady(true)
-          })
+        .then(() => {
+          setReady(true)
+        })
+        .catch(() => {
+          if (isPublic) {
+            setReady(true) 
+            return
+          }
+          alert('세션이 만료되었습니다. 다시 로그인해주세요.')
+          window.location.href = '/auth'
+          setReady(true)
+        })
     }, [])
+
 
     if (!ready) return null;
   return <Router />
