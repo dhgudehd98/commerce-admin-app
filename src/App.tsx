@@ -12,7 +12,7 @@ function App() {
       if (called.current) return
       called.current = true
         
-      const publicPaths = ['/', '/search', '/auth', '/auth/join', '/auth/logout']
+      const publicPaths = ['/', '/search', '/auth', '/auth/join', '/auth/logout', '/auction']
       const isPublic = publicPaths.some(path => location === path)
         || location.startsWith('/search')
         || location.startsWith('/product')

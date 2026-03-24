@@ -161,8 +161,8 @@ function ProductPage() {
           <h1 className="page-title">ALL<span>.</span><br />PRODUCTS</h1>
 
           <div className="tab-wrapper">
-            <button className="tab-btn active">상품</button>
-            <button className="tab-btn">경매</button>
+            <button className="tab-btn active" onClick={() => navigate('/')}>상품</button>
+            <button className="tab-btn" onClick={() => navigate('/auction')}>경매</button>
           </div>
 
           <div className="sort-wrapper">

@@ -4,6 +4,8 @@ import ProductPage from '../pages/product/ProductPage'
 import ProductDetailPage from '../pages/product/ProductDetailPage'
 import SearchPage from '../pages/search/SearchPage'
 import SearchResultPage from '../pages/search/SearchResultPage'
+import AuctionPage from '../pages/auction/AuctionPage'
+
 import Header from '../pages/header/HeaderPage'
 
 function Layout() {
@@ -28,6 +30,7 @@ export function Router() {
         <Route element={<Layout />}>
           <Route path="/" element={<ProductPage />} />
           <Route path="/product" element={<ProductDetailPage />} />
+          <Route path="/auction" element={<AuctionPage />} />
         </Route>
       </Routes>
     </BrowserRouter>
