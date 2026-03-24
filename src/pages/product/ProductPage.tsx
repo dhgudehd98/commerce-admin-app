@@ -56,33 +56,7 @@ function ProductPage() {
   useEffect(() => {
     fetchProducts()
   }, [page, sort])
-
-  // 로그인 후 , productList 도달 시 알림 메세지 전송 
-  useEffect(() => {
-    console.log("=== SSE 연결 ===")
-    if (!accessToken) return  // 로그인 안 되어 있으면 연결 안 함
-
-    const eventSource = new EventSource(`/notification/subscribe?token=${accessToken}`);
-
-    eventSource.addEventListener('connect', (e) => {
-      console.log('SSE 연결 완료:', e.data)
-    })
-
-    // name("notification")으로 보내는 이벤트 수신
-    eventSource.addEventListener('notification', (e) => {
-      console.log('알림 수신:', e.data)
-    })
-
-    eventSource.onerror = (e) => {
-      console.error('SSE 에러:', e)
-      eventSource.close()
-    }
-
-    return () => {
-      eventSource.close()
-    }
-  }, [accessToken])  // accessToken 바뀔 때마다 재실행
-
+  
   const logout = async () => {
     try {
       await logoutApi()
@@ -182,36 +156,6 @@ function ProductPage() {
 
   return (
     <div>
-      {/* NAV */}
-      <nav>
-        <a href="/" className="nav-logo">MARKET<span>.</span></a>
-        <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
-          <button className="register-btn" onClick={registModalOpen}>
-            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none"
-              viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
-            </svg>
-            상품 등록
-          </button>
-          {accessToken ? (
-            <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
-              <span className="nav-nickname">안녕하세요. {nickname}님</span>
-              <button className="nav-search" onClick={logout}>로그아웃</button>
-            </div>
-          ) : (
-            <button className="nav-search" onClick={() => navigate('/auth')}>로그인</button>
-          )}
-
-          <button className="nav-search" onClick={() => navigate('/search')}>
-            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none"
-                 viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
-            </svg>
-            상품 검색
-          </button>
-        </div>
-      </nav>
-
       <main>
         <div className="page-header">
           <h1 className="page-title">ALL<span>.</span><br />PRODUCTS</h1>
@@ -235,6 +179,13 @@ function ProductPage() {
               className={`sort-btn ${sort === 'name' ? 'active' : ''}`}
               onClick={() => { setSort('name'); setPage(0) }}
             >이름순</button>
+             <button className="register-btn" onClick={registModalOpen}>
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none"
+              viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            상품 등록
+          </button>
           </div>
         </div>
 

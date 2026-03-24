@@ -68,7 +68,6 @@ function ProductDetailPage() {
     <div>
       {/* NAV */}
       <nav className="detail-nav">
-        <a href="/" className="detail-nav-logo">MARKET<span>.</span></a>
         <div className="detail-nav-right">
           <a href="/" className="detail-nav-link">전체 상품</a>
           <a href="/auction/list" className="detail-nav-link">경매</a>
