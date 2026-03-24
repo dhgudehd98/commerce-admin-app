@@ -21,7 +21,7 @@ function AuctionPage() {
   const fetchAuctions = async () => {
     setLoading(true)
     try {
-      const data = await AuctionListApi(page, status ?? undefined)
+      const data = await AuctionListApi(page, sort?? undefined, status ?? undefined)
       console.log("경매 데이터 : " + data)
       setAuctions(data.content)
       setTotalPages(data.totalPages)
@@ -34,7 +34,7 @@ function AuctionPage() {
 
   useEffect(() => {
     fetchAuctions()
-  }, [page, status])
+  }, [page, sort, status])
 
   const handleTabClick = (s: string | null) => {
     setStatus(s)
@@ -59,9 +59,9 @@ function AuctionPage() {
   }
 
   const getDate = (auction: AuctionListResponseDto) => {
-    const date = auction.auctionStatus === 'PENDING' ? auction.startDate : auction.endDate
-    const label = auction.auctionStatus === 'PENDING' ? '시작' : '마감'
-    return `${label}: ${date?.slice(5, 10).replace('-', '.')}`
+    const startDate = auction.startDate?.slice(5, 10).replace('-', '.')
+    const endDate = auction.endDate?.slice(5, 10).replace('-', '.')
+    return { startDate, endDate }
   }
 
   return (
@@ -82,13 +82,17 @@ function AuctionPage() {
               onClick={() => { setSort(undefined); setPage(0) }}
             >기본</button>
             <button
-              className={`sort-btn ${sort === 'price' ? 'active' : ''}`}
-              onClick={() => { setSort('price'); setPage(0) }}
+              className={`sort-btn ${sort === 'currentPrice' ? 'active' : ''}`}
+              onClick={() => { setSort('currentPrice'); setPage(0) }}
             >현재가</button>
             <button
-              className={`sort-btn ${sort === 'name' ? 'active' : ''}`}
-              onClick={() => { setSort('name'); setPage(0) }}
-            >이름순</button>
+              className={`sort-btn ${sort === 'startDate' ? 'active' : ''}`}
+              onClick={() => { setSort('startDate'); setPage(0) }}
+            >시작일</button>
+            <button
+              className={`sort-btn ${sort === 'endDate' ? 'active' : ''}`}
+              onClick={() => { setSort('endDate'); setPage(0) }}
+            >마감일</button>
           </div>
 
         </div>
@@ -159,7 +163,10 @@ function AuctionPage() {
                     </span>
                   </div>
                   <div className="auction-card-date-row">
-                    <span className="auction-card-date">{getDate(auction)}</span>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                      <span className="auction-card-date">시작: {getDate(auction).startDate}</span>
+                      <span className="auction-card-date">마감: {getDate(auction).endDate}</span>
+                    </div>
                     <div className="auction-card-arrow">
                       <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none"
                         viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
