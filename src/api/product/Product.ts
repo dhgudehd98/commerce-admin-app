@@ -1,6 +1,7 @@
 import { api } from '../../api'
 import type 
 { ProductPageResponseDto,
+  ProductListResponseDto,
   RegisterProductRequestDto, 
   RegisterProductResponseDto, 
   LLMResponseDto, 
@@ -10,12 +11,21 @@ import type
 from '../../types/product/Product'
 
 // 상품 출력
+// export const getProductListApi = async (
+//   page: number = 0,
+//   sort?: string
+// ): Promise<ProductPageResponseDto> => {
+//   const { data } = await api.get<ProductPageResponseDto>('/product/list', {
+//     params: { page, sort }
+//   })
+//   return data
+// }
 export const getProductListApi = async (
-  page: number = 0,
+  lastId?: number,
   sort?: string
-): Promise<ProductPageResponseDto> => {
-  const { data } = await api.get<ProductPageResponseDto>('/product/list', {
-    params: { page, sort }
+): Promise<ProductListResponseDto[]> => {
+  const { data } = await api.get<ProductListResponseDto[]>('/product/list', {
+    params: { lastId, sort }
   })
   return data
 }
