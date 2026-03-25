@@ -1,5 +1,5 @@
 //react
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 //token
 import { useAuthStore } from '../../api/store/authStore'
@@ -7,7 +7,6 @@ import { useAuthStore } from '../../api/store/authStore'
 // api
 import { logoutApi } from '../../api/auth/Auth'
 import { getProductListApi, RegistProductApi, LLMProductApi } from '../../api/product/Product'
-
 
 // type 
 import type { ProductListResponseDto } from '../../types/product/Product'
@@ -17,14 +16,15 @@ import '../../css/product/ProductPage.css'
 function ProductPage() {
   const navigate = useNavigate()
   const [products, setProducts] = useState<ProductListResponseDto[]>([])
-  const [page, setPage] = useState(0)
-  const [totalPages, setTotalPages] = useState(0)
   const [sort, setSort] = useState<string | undefined>(undefined)
   const [loading, setLoading] = useState(false)
+  const [hasMore, setHasMore] = useState(true)
+  const lastIdRef = useRef<number | undefined>(undefined)
+
   const [isModalOpen, setIsModalOpen] = useState(false)
   const nickname = useAuthStore((state) => state.nickname)
   const accessToken = useAuthStore((state) => state.accessToken)
- const [isLlmLoading, setLlmLoading] = useState(false)
+  const [isLlmLoading, setLlmLoading] = useState(false)
 
   // 모달 state
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
@@ -40,12 +40,18 @@ function ProductPage() {
     endDate: '',
   })
 
-  const fetchProducts = async () => {
+  const fetchProducts = async (lastId?: number) => {
+    if (loading || !hasMore) return
     setLoading(true)
     try {
-      const data = await getProductListApi(page, sort)
-      setProducts(data.content)
-      setTotalPages(data.totalPages)
+      const data = await getProductListApi(lastId, sort)
+      if (data.length === 0) {
+        setHasMore(false)
+        return
+      }
+      setProducts(prev => lastId === undefined ? data : [...prev, ...data])
+      lastIdRef.current = data[data.length - 1].id  // 마지막 상품 id 저장
+      if (data.length < 10) setHasMore(false)       // 10개 미만이면 마지막 페이지
     } catch (e) {
       console.error('상품 목록 조회 실패', e)
     } finally {
@@ -53,10 +59,29 @@ function ProductPage() {
     }
   }
 
+  // 최초 로드
   useEffect(() => {
-    fetchProducts()
-  }, [page, sort])
-  
+    lastIdRef.current = undefined
+    setProducts([])
+    setHasMore(true)
+    fetchProducts(undefined)
+  }, [sort])
+
+  // 스크롤 감지
+  useEffect(() => {
+    const handleScroll = () => {
+      if (
+        window.innerHeight + window.scrollY >= document.body.offsetHeight - 300
+        && !loading
+        && hasMore
+      ) {
+        fetchProducts(lastIdRef.current)
+      }
+    }
+    window.addEventListener('scroll', handleScroll)
+    return () => window.removeEventListener('scroll', handleScroll)
+  }, [loading, hasMore])
+
   const logout = async () => {
     try {
       await logoutApi()
@@ -68,31 +93,25 @@ function ProductPage() {
   }
 
   const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-      const file = e.target.files?.[0]
-      if (file) setPreviewUrl(URL.createObjectURL(file))
+    const file = e.target.files?.[0]
+    if (file) setPreviewUrl(URL.createObjectURL(file))
 
-      // AI로 작성하기가 체크된 경우 
-      if(isAiAnalysis){
-          setLlmLoading(true) // 이미지 분석중 overlay 출력 
-
-          try{
-            const response = await LLMProductApi(file!)
-            // ...prev : setForm에 존재하는 다른 값 Category에 대한 값들은 그대로 두고, 현재 요청 온 데이터들만 덮어씌운다는 의미 
-            setForm(prev => ({
-              ...prev,
-              productName : response.productName,
-              brandName : response.brandName,
-              description : response.description
-            }))
-          }catch(e){
-            console.log("[LLM] 상품 정보 가져오는 중에 에러 발생 Message : "  + e)
-          }finally{
-            setLlmLoading(false)
-          }
-
-
+    if (isAiAnalysis) {
+      setLlmLoading(true)
+      try {
+        const response = await LLMProductApi(file!)
+        setForm(prev => ({
+          ...prev,
+          productName: response.productName,
+          brandName: response.brandName,
+          description: response.description
+        }))
+      } catch (e) {
+        console.log("[LLM] 상품 정보 가져오는 중에 에러 발생 Message : " + e)
+      } finally {
+        setLlmLoading(false)
       }
-
+    }
   }
 
   const handleChange = (
@@ -102,17 +121,15 @@ function ProductPage() {
   }
 
   const registProduct = async () => {
-    
-    //이미지 파일 가져오기 
     const fileInput = document.querySelector<HTMLInputElement>('.image-upload-area input[type="file"]')
     const image = fileInput?.files?.[0]
 
-    if(!image){
-      alert("이미지를 첨부해주세요.");
+    if (!image) {
+      alert("이미지를 첨부해주세요.")
       return
     }
 
-    try{
+    try {
       const response = await RegistProductApi({
         productName: form.productName,
         brandName: form.brandName,
@@ -124,14 +141,13 @@ function ProductPage() {
         auctionEndDate: form.endDate,
       }, image)
 
-      if(response.result === 'Y'){
-        alert(response.message);
+      if (response.result === 'Y') {
+        alert(response.message)
+      } else {
+        alert(response.message)
       }
-      else{
-        alert(response.message);
-      }
-    }catch(e){
-      console.error("상품 등록 실패 : " + e);
+    } catch (e) {
+      console.error("상품 등록 실패 : " + e)
     }
   }
 
@@ -143,15 +159,17 @@ function ProductPage() {
     setForm({ productName: '', brandName: '', category: '', description: '', price: 0, startDate: '', endDate: '' })
   }
 
-  const registModalOpen = () =>{
-    // 로그인을 하지 않은 경우 상품 등록 모달 사용 불가 
-    if(accessToken == null){
-      alert("로그인 후 상품 등록이 가능합니다.");
-      return;
+  const registModalOpen = () => {
+    if (accessToken == null) {
+      alert("로그인 후 상품 등록이 가능합니다.")
+      return
     }
-    else{
-      setIsModalOpen(true);
-    }
+    setIsModalOpen(true)
+  }
+
+  // 정렬 변경 시 초기화
+  const handleSort = (newSort: string | undefined) => {
+    setSort(newSort)
   }
 
   return (
@@ -169,30 +187,28 @@ function ProductPage() {
             <span className="sort-label">정렬</span>
             <button
               className={`sort-btn ${sort === undefined ? 'active' : ''}`}
-              onClick={() => { setSort(undefined); setPage(0) }}
+              onClick={() => handleSort(undefined)}
             >기본</button>
             <button
               className={`sort-btn ${sort === 'price' ? 'active' : ''}`}
-              onClick={() => { setSort('price'); setPage(0) }}
+              onClick={() => handleSort('price')}
             >가격순</button>
             <button
               className={`sort-btn ${sort === 'name' ? 'active' : ''}`}
-              onClick={() => { setSort('name'); setPage(0) }}
+              onClick={() => handleSort('name')}
             >이름순</button>
-             <button className="register-btn" onClick={registModalOpen}>
-            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none"
-              viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
-            </svg>
-            상품 등록
-          </button>
+            <button className="register-btn" onClick={registModalOpen}>
+              <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none"
+                viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
+              </svg>
+              상품 등록
+            </button>
           </div>
         </div>
 
-        {loading && <p style={{ textAlign: 'center', padding: '40px', color: 'var(--muted)' }}>로딩 중...</p>}
-
         {/* 상품 그리드 */}
-        {!loading && products.length > 0 && (
+        {products.length > 0 && (
           <div className="product-grid">
             {products.map((product) => (
               <div
@@ -225,6 +241,11 @@ function ProductPage() {
           </div>
         )}
 
+        {/* 로딩 */}
+        {loading && (
+          <p style={{ textAlign: 'center', padding: '40px', color: 'var(--muted)' }}>로딩 중...</p>
+        )}
+
         {/* 상품 없을 때 */}
         {!loading && products.length === 0 && (
           <div className="empty">
@@ -233,26 +254,11 @@ function ProductPage() {
           </div>
         )}
 
-        {/* 페이지네이션 */}
-        {totalPages > 1 && (
-          <div className="pagination">
-            <button className="page-btn" onClick={() => setPage(0)} disabled={page === 0}>«</button>
-            {Array.from({ length: totalPages }, (_, i) => i)
-              .slice(
-                Math.max(0, Math.min(page - 2, totalPages - 5)),
-                Math.min(totalPages, Math.max(page + 3, 5))
-              )
-              .map((i) => (
-                <button
-                  key={i}
-                  className={`page-btn ${page === i ? 'active' : ''}`}
-                  onClick={() => setPage(i)}
-                >
-                  {i + 1}
-                </button>
-              ))}
-            <button className="page-btn" onClick={() => setPage(totalPages - 1)} disabled={page === totalPages - 1}>»</button>
-          </div>
+        {/* 마지막 페이지 */}
+        {!hasMore && products.length > 0 && (
+          <p style={{ textAlign: 'center', padding: '20px', color: 'var(--muted)', fontSize: '0.85rem' }}>
+            모든 상품을 불러왔어요
+          </p>
         )}
       </main>
 
@@ -262,7 +268,6 @@ function ProductPage() {
           if (e.target === e.currentTarget) handleModalClose()
         }}>
           <div className="modal">
-            {/* 헤더 */}
             <div className="modal-header">
               <h2 className="modal-title">상품 등록<span>.</span></h2>
               <button className="modal-close" onClick={handleModalClose}>
@@ -273,7 +278,6 @@ function ProductPage() {
               </button>
             </div>
 
-            {/* 이미지 업로드 */}
             <div className="image-upload-area">
               <input type="file" accept="image/*" onChange={handleImageChange} />
               {previewUrl ? (
@@ -287,9 +291,7 @@ function ProductPage() {
               )}
             </div>
 
-            {/* 입력 폼 */}
             <div className="form-grid">
-
               {isLlmLoading && (
                 <div style={{
                   position: 'fixed', top: 0, left: 0, width: '100%', height: '100%',
@@ -301,8 +303,7 @@ function ProductPage() {
                   </div>
                 </div>
               )}
-              {/* AI로 작성하기 */}
-              
+
               <div className="form-group full">
                 <label className="auction-check-row" onChange={() => setIsAiAnalysis(!isAiAnalysis)}>
                   <input type="checkbox" checked={isAiAnalysis} />
@@ -311,41 +312,21 @@ function ProductPage() {
                 </label>
               </div>
 
-              {/* 상품명 */}
               <div className="form-group full">
                 <label className="form-label">상품명</label>
-                <input
-                  type="text"
-                  className="form-input"
-                  id="productName"
-                  placeholder="상품명을 입력하세요"
-                  value={form.productName}
-                  onChange={handleChange}
-                />
+                <input type="text" className="form-input" id="productName"
+                  placeholder="상품명을 입력하세요" value={form.productName} onChange={handleChange} />
               </div>
 
-              {/* 브랜드 */}
               <div className="form-group">
                 <label className="form-label">브랜드</label>
-                <input
-                  type="text"
-                  className="form-input"
-                  id="brandName"
-                  placeholder="브랜드명"
-                  value={form.brandName}
-                  onChange={handleChange}
-                />
+                <input type="text" className="form-input" id="brandName"
+                  placeholder="브랜드명" value={form.brandName} onChange={handleChange} />
               </div>
 
-              {/* 카테고리 */}
               <div className="form-group">
                 <label className="form-label">카테고리</label>
-                <select
-                  className="form-select"
-                  id="category"
-                  value={form.category}
-                  onChange={handleChange}
-                >
+                <select className="form-select" id="category" value={form.category} onChange={handleChange}>
                   <option value="">카테고리 선택</option>
                   <option value="SHOES">신발</option>
                   <option value="TOPS">상의</option>
@@ -357,69 +338,41 @@ function ProductPage() {
                 </select>
               </div>
 
-              {/* 설명 */}
               <div className="form-group full">
                 <label className="form-label">설명</label>
-                <textarea
-                  className="form-textarea"
-                  id="description"
-                  placeholder="상품 설명을 입력하세요"
-                  value={form.description}
-                  onChange={handleChange}
-                />
+                <textarea className="form-textarea" id="description"
+                  placeholder="상품 설명을 입력하세요" value={form.description} onChange={handleChange} />
               </div>
 
-              {/* 가격 */}
               <div className="form-group full">
                 <label className="form-label">가격 (원)</label>
-                <input
-                  type="number"
-                  className="form-input"
-                  id="price"
-                  placeholder="0"
-                  value={form.price}
-                  onChange={handleChange}
-                />
+                <input type="number" className="form-input" id="price"
+                  placeholder="0" value={form.price} onChange={handleChange} />
               </div>
 
-              {/* 경매 체크 */}
               <div className="form-group full">
                 <label className="auction-check-row">
-                  <input type="checkbox" checked={isAuction} onChange={() => setIsAuction(!isAuction)}/>
+                  <input type="checkbox" checked={isAuction} onChange={() => setIsAuction(!isAuction)} />
                   <div className={`custom-checkbox ${isAuction ? 'checked' : ''}`} />
                   <span className="auction-check-label">🔨 경매로 등록하기</span>
                 </label>
               </div>
 
-              {/* 경매 날짜 */}
               <div className={`auction-date-group ${isAuction ? 'open' : ''}`}>
                 <div className="form-group">
                   <label className="form-label">경매 시작일</label>
-                  <input
-                    type="date"
-                    className="form-input"
-                    id="startDate"
-                    value={form.startDate}
-                    onChange={handleChange}
-                  />
+                  <input type="date" className="form-input" id="startDate"
+                    value={form.startDate} onChange={handleChange} />
                 </div>
                 <div className="form-group">
                   <label className="form-label">경매 마감일</label>
-                  <input
-                    type="date"
-                    className="form-input"
-                    id="endDate"
-                    value={form.endDate}
-                    onChange={handleChange}
-                  />
+                  <input type="date" className="form-input" id="endDate"
+                    value={form.endDate} onChange={handleChange} />
                 </div>
               </div>
             </div>
 
-            {/* 제출 버튼 */}
-            <button className="modal-submit" onClick={registProduct}>
-              등록하기
-            </button>
+            <button className="modal-submit" onClick={registProduct}>등록하기</button>
           </div>
         </div>
       )}
