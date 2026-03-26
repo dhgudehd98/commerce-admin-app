@@ -1,10 +1,10 @@
 // react
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 // api
 import { AuctionListApi } from '../../api/auction/Auction'
 // type
-import type { AuctionListResponseDto, AuctionListPageResponseDto } from '../../types/auction/Auction'
+import type { AuctionListResponseDto } from '../../types/auction/Auction'
 // css
 import '../../css/auction/AuctionPage.css'
 
@@ -13,18 +13,23 @@ function AuctionPage() {
 
   const [auctions, setAuctions] = useState<AuctionListResponseDto[]>([])
   const [sort, setSort] = useState<string | undefined>(undefined)
-  const [page, setPage] = useState(0)
-  const [totalPages, setTotalPages] = useState(0)
   const [status, setStatus] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
+  const [hasMore, setHasMore] = useState(true)
+  const lastIdRef = useRef<number | undefined>(undefined)
 
-  const fetchAuctions = async () => {
+  const fetchAuctions = async (lastId?: number) => {
+    if (loading || !hasMore) return
     setLoading(true)
     try {
-      const data = await AuctionListApi(page, sort?? undefined, status ?? undefined)
-      console.log("경매 데이터 : " + data)
-      setAuctions(data.content)
-      setTotalPages(data.totalPages)
+      const data = await AuctionListApi(lastId, sort, status ?? undefined)
+      if (data.length === 0) {
+        setHasMore(false)
+        return
+      }
+      setAuctions(prev => lastId === undefined ? data : [...prev, ...data])
+      lastIdRef.current = data[data.length - 1].id
+      if (data.length < 10) setHasMore(false)
     } catch (e) {
       console.error('경매 목록 조회 실패', e)
     } finally {
@@ -32,13 +37,35 @@ function AuctionPage() {
     }
   }
 
+  // 정렬 / 상태 변경 시 초기화
   useEffect(() => {
-    fetchAuctions()
-  }, [page, sort, status])
+    lastIdRef.current = undefined
+    setAuctions([])
+    setHasMore(true)
+    fetchAuctions(undefined)
+  }, [sort, status])
+
+  // 스크롤 감지
+  useEffect(() => {
+    const handleScroll = () => {
+      if (
+        window.innerHeight + window.scrollY >= document.body.offsetHeight - 300
+        && !loading
+        && hasMore
+      ) {
+        fetchAuctions(lastIdRef.current)
+      }
+    }
+    window.addEventListener('scroll', handleScroll)
+    return () => window.removeEventListener('scroll', handleScroll)
+  }, [loading, hasMore])
 
   const handleTabClick = (s: string | null) => {
     setStatus(s)
-    setPage(0)
+  }
+
+  const handleSort = (newSort: string | undefined) => {
+    setSort(newSort)
   }
 
   const getStatusBadge = (auctionStatus: string) => {
@@ -79,22 +106,21 @@ function AuctionPage() {
             <span className="sort-label">정렬</span>
             <button
               className={`sort-btn ${sort === undefined ? 'active' : ''}`}
-              onClick={() => { setSort(undefined); setPage(0) }}
+              onClick={() => handleSort(undefined)}
             >기본</button>
             <button
               className={`sort-btn ${sort === 'currentPrice' ? 'active' : ''}`}
-              onClick={() => { setSort('currentPrice'); setPage(0) }}
+              onClick={() => handleSort('currentPrice')}
             >현재가</button>
             <button
               className={`sort-btn ${sort === 'startDate' ? 'active' : ''}`}
-              onClick={() => { setSort('startDate'); setPage(0) }}
+              onClick={() => handleSort('startDate')}
             >시작일</button>
             <button
               className={`sort-btn ${sort === 'endDate' ? 'active' : ''}`}
-              onClick={() => { setSort('endDate'); setPage(0) }}
+              onClick={() => handleSort('endDate')}
             >마감일</button>
           </div>
-
         </div>
 
         {/* 탭 */}
@@ -125,12 +151,8 @@ function AuctionPage() {
           </button>
         </div>
 
-        {loading && (
-          <p style={{ textAlign: 'center', padding: '40px', color: '#999990' }}>로딩 중...</p>
-        )}
-
         {/* 경매 그리드 */}
-        {!loading && auctions.length > 0 && (
+        {auctions.length > 0 && (
           <div className="auction-grid">
             {auctions.map((auction) => (
               <div
@@ -180,6 +202,11 @@ function AuctionPage() {
           </div>
         )}
 
+        {/* 로딩 */}
+        {loading && (
+          <p style={{ textAlign: 'center', padding: '40px', color: '#999990' }}>로딩 중...</p>
+        )}
+
         {/* 빈 상태 */}
         {!loading && auctions.length === 0 && (
           <div className="auction-empty">
@@ -188,26 +215,11 @@ function AuctionPage() {
           </div>
         )}
 
-        {/* 페이지네이션 */}
-        {totalPages > 1 && (
-          <div className="auction-pagination">
-            <button className="auction-page-btn" onClick={() => setPage(0)} disabled={page === 0}>«</button>
-            {Array.from({ length: totalPages }, (_, i) => i)
-              .slice(
-                Math.max(0, Math.min(page - 2, totalPages - 5)),
-                Math.min(totalPages, Math.max(page + 3, 5))
-              )
-              .map((i) => (
-                <button
-                  key={i}
-                  className={`auction-page-btn ${page === i ? 'active' : ''}`}
-                  onClick={() => setPage(i)}
-                >
-                  {i + 1}
-                </button>
-              ))}
-            <button className="auction-page-btn" onClick={() => setPage(totalPages - 1)} disabled={page === totalPages - 1}>»</button>
-          </div>
+        {/* 마지막 페이지 */}
+        {!hasMore && auctions.length > 0 && (
+          <p style={{ textAlign: 'center', padding: '20px', color: '#999990', fontSize: '0.85rem' }}>
+            모든 경매를 불러왔어요
+          </p>
         )}
       </main>
     </div>
