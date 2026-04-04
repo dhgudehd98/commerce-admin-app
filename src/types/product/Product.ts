@@ -20,6 +20,7 @@ export interface ProductPageResponseDto {
 // 상품 등록 RequestDto
 export interface RegisterProductRequestDto{
     productName: string
+    brandId: number
     brandName:string
     category:string
     description:string

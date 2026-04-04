@@ -31,6 +31,9 @@ export default defineConfig({
       // auction
       "/auction/list": { target: BACKEND_URL, changeOrigin: true, secure: false },
 
+      //brand
+      "/brand/list": { target: BACKEND_URL, changeOrigin: true, secure: false },
+
       //notification
       "/notification/subscribe": { target: BACKEND_URL, changeOrigin: true, secure: false }
     },
