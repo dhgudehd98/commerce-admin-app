@@ -7,9 +7,11 @@ import { useAuthStore } from '../../api/store/authStore'
 // api
 import { logoutApi } from '../../api/auth/Auth'
 import { getProductListApi, RegistProductApi, LLMProductApi } from '../../api/product/Product'
+import { getBrandListApi } from '../../api/brand/Brand'
 
 // type 
 import type { ProductListResponseDto } from '../../types/product/Product'
+import type { BrandListResponseDto } from '../../types/brand/Brand'
 //css
 import '../../css/product/ProductPage.css'
 
@@ -26,12 +28,17 @@ function ProductPage() {
   const accessToken = useAuthStore((state) => state.accessToken)
   const [isLlmLoading, setLlmLoading] = useState(false)
 
+  // 브랜드 state
+  const [brands, setBrands] = useState<BrandListResponseDto[]>([])
+  const [selectedBrandId, setSelectedBrandId] = useState<number | null>(null)
+
   // 모달 state
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
   const [isAiAnalysis, setIsAiAnalysis] = useState(false)
   const [isAuction, setIsAuction] = useState(false)
   const [form, setForm] = useState({
     productName: '',
+    brandId : 0,
     brandName: '',
     category: '',
     description: '',
@@ -50,12 +57,22 @@ function ProductPage() {
         return
       }
       setProducts(prev => lastId === undefined ? data : [...prev, ...data])
-      lastIdRef.current = data[data.length - 1].id  // 마지막 상품 id 저장
-      if (data.length < 10) setHasMore(false)       // 10개 미만이면 마지막 페이지
+      lastIdRef.current = data[data.length - 1].id
+      if (data.length < 10) setHasMore(false)
     } catch (e) {
       console.error('상품 목록 조회 실패', e)
     } finally {
       setLoading(false)
+    }
+  }
+
+  // 브랜드 목록 조회
+  const fetchBrands = async () => {
+    try {
+      const data = await getBrandListApi()
+      setBrands(data)
+    } catch (e) {
+      console.error('브랜드 목록 조회 실패', e)
     }
   }
 
@@ -132,6 +149,7 @@ function ProductPage() {
     try {
       const response = await RegistProductApi({
         productName: form.productName,
+        brandId : form.brandId,
         brandName: form.brandName,
         category: form.category,
         description: form.description,
@@ -156,7 +174,8 @@ function ProductPage() {
     setPreviewUrl(null)
     setIsAiAnalysis(false)
     setIsAuction(false)
-    setForm({ productName: '', brandName: '', category: '', description: '', price: 0, startDate: '', endDate: '' })
+    setSelectedBrandId(null)
+    setForm({ productName: '', brandId :0, brandName: '', category: '', description: '', price: 0, startDate: '', endDate: '' })
   }
 
   const registModalOpen = () => {
@@ -164,10 +183,10 @@ function ProductPage() {
       alert("로그인 후 상품 등록이 가능합니다.")
       return
     }
+    fetchBrands()  // 모달 열 때 브랜드 목록 조회
     setIsModalOpen(true)
   }
 
-  // 정렬 변경 시 초기화
   const handleSort = (newSort: string | undefined) => {
     setSort(newSort)
   }
@@ -241,12 +260,10 @@ function ProductPage() {
           </div>
         )}
 
-        {/* 로딩 */}
         {loading && (
           <p style={{ textAlign: 'center', padding: '40px', color: 'var(--muted)' }}>로딩 중...</p>
         )}
 
-        {/* 상품 없을 때 */}
         {!loading && products.length === 0 && (
           <div className="empty">
             <div className="empty-icon">📦</div>
@@ -254,7 +271,6 @@ function ProductPage() {
           </div>
         )}
 
-        {/* 마지막 페이지 */}
         {!hasMore && products.length > 0 && (
           <p style={{ textAlign: 'center', padding: '20px', color: 'var(--muted)', fontSize: '0.85rem' }}>
             모든 상품을 불러왔어요
@@ -278,101 +294,129 @@ function ProductPage() {
               </button>
             </div>
 
-            <div className="image-upload-area">
-              <input type="file" accept="image/*" onChange={handleImageChange} />
-              {previewUrl ? (
-                <img className="image-preview visible" src={previewUrl} alt="미리보기" />
-              ) : (
-                <div id="uploadPlaceholder">
-                  <div className="upload-icon">🖼️</div>
-                  <p className="upload-text"><strong>클릭하거나 드래그</strong>해서 이미지 업로드</p>
-                  <p className="upload-text" style={{ fontSize: '0.78rem', marginTop: '4px' }}>JPG, PNG, WEBP 지원</p>
-                </div>
-              )}
+            {/* 브랜드 선택 - 이미지 업로드 위에 */}
+            <div className="form-group full">
+              <label className="form-label">브랜드 선택</label>
+              <select
+                className="form-select"
+                value={selectedBrandId ?? ''}
+                onChange={(e) => {
+                  const id = Number(e.target.value)
+                  setSelectedBrandId(id)
+                  const brand = brands.find(b => b.brandId === id)
+                  if (brand) setForm(prev => ({ ...prev, brandName: brand.brandName, brandId: brand.brandId }))
+                }}
+              >
+                <option value="">브랜드를 선택하세요</option>
+                {brands.map((brand) => (
+                  <option key={brand.brandId} value={brand.brandId}>
+                    {brand.brandName}
+                  </option>
+                ))}
+              </select>
             </div>
 
-            <div className="form-grid">
-              {isLlmLoading && (
-                <div style={{
-                  position: 'fixed', top: 0, left: 0, width: '100%', height: '100%',
-                  background: 'rgba(0,0,0,0.5)', zIndex: 9999,
-                  display: 'flex', justifyContent: 'center', alignItems: 'center'
-                }}>
-                  <div style={{ textAlign: 'center', color: 'white' }}>
-                    <p>AI가 상품 정보를 분석중입니다...</p>
+            {/* 브랜드 선택 후에만 이하 내용 표시 */}
+            {selectedBrandId && (
+              <>
+                {/* 이미지 업로드 */}
+                <div className="image-upload-area">
+                  <input type="file" accept="image/*" onChange={handleImageChange} />
+                  {previewUrl ? (
+                    <img className="image-preview visible" src={previewUrl} alt="미리보기" />
+                  ) : (
+                    <div id="uploadPlaceholder">
+                      <div className="upload-icon">🖼️</div>
+                      <p className="upload-text"><strong>클릭하거나 드래그</strong>해서 이미지 업로드</p>
+                      <p className="upload-text" style={{ fontSize: '0.78rem', marginTop: '4px' }}>JPG, PNG, WEBP 지원</p>
+                    </div>
+                  )}
+                </div>
+
+                <div className="form-grid">
+                  {isLlmLoading && (
+                    <div style={{
+                      position: 'fixed', top: 0, left: 0, width: '100%', height: '100%',
+                      background: 'rgba(0,0,0,0.5)', zIndex: 9999,
+                      display: 'flex', justifyContent: 'center', alignItems: 'center'
+                    }}>
+                      <div style={{ textAlign: 'center', color: 'white' }}>
+                        <p>AI가 상품 정보를 분석중입니다...</p>
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="form-group full">
+                    <label className="auction-check-row" onChange={() => setIsAiAnalysis(!isAiAnalysis)}>
+                      <input type="checkbox" checked={isAiAnalysis} />
+                      <div className={`custom-checkbox ${isAiAnalysis ? 'checked' : ''}`} />
+                      <span className="auction-check-label">AI로 작성하기</span>
+                    </label>
+                  </div>
+
+                  <div className="form-group full">
+                    <label className="form-label">상품명</label>
+                    <input type="text" className="form-input" id="productName"
+                      placeholder="상품명을 입력하세요" value={form.productName} onChange={handleChange} />
+                  </div>
+
+                  <div className="form-group">
+                    <label className="form-label">브랜드</label>
+                    <input type="text" className="form-input" id="brandName"
+                      placeholder="브랜드명" value={form.brandName} onChange={handleChange} readOnly />
+                  </div>
+
+                  <div className="form-group">
+                    <label className="form-label">카테고리</label>
+                    <select className="form-select" id="category" value={form.category} onChange={handleChange}>
+                      <option value="">카테고리 선택</option>
+                      <option value="SHOES">신발</option>
+                      <option value="TOPS">상의</option>
+                      <option value="BOTTOMS">하의</option>
+                      <option value="OUTER">아우터</option>
+                      <option value="ACCESSORIES">악세서리</option>
+                      <option value="BAG">가방</option>
+                      <option value="ETC">기타</option>
+                    </select>
+                  </div>
+
+                  <div className="form-group full">
+                    <label className="form-label">설명</label>
+                    <textarea className="form-textarea" id="description"
+                      placeholder="상품 설명을 입력하세요" value={form.description} onChange={handleChange} />
+                  </div>
+
+                  <div className="form-group full">
+                    <label className="form-label">가격 (원)</label>
+                    <input type="number" className="form-input" id="price"
+                      placeholder="0" value={form.price} onChange={handleChange} />
+                  </div>
+
+                  <div className="form-group full">
+                    <label className="auction-check-row">
+                      <input type="checkbox" checked={isAuction} onChange={() => setIsAuction(!isAuction)} />
+                      <div className={`custom-checkbox ${isAuction ? 'checked' : ''}`} />
+                      <span className="auction-check-label">🔨 경매로 등록하기</span>
+                    </label>
+                  </div>
+
+                  <div className={`auction-date-group ${isAuction ? 'open' : ''}`}>
+                    <div className="form-group">
+                      <label className="form-label">경매 시작일</label>
+                      <input type="date" className="form-input" id="startDate"
+                        value={form.startDate} onChange={handleChange} />
+                    </div>
+                    <div className="form-group">
+                      <label className="form-label">경매 마감일</label>
+                      <input type="date" className="form-input" id="endDate"
+                        value={form.endDate} onChange={handleChange} />
+                    </div>
                   </div>
                 </div>
-              )}
 
-              <div className="form-group full">
-                <label className="auction-check-row" onChange={() => setIsAiAnalysis(!isAiAnalysis)}>
-                  <input type="checkbox" checked={isAiAnalysis} />
-                  <div className={`custom-checkbox ${isAiAnalysis ? 'checked' : ''}`} />
-                  <span className="auction-check-label">AI로 작성하기</span>
-                </label>
-              </div>
-
-              <div className="form-group full">
-                <label className="form-label">상품명</label>
-                <input type="text" className="form-input" id="productName"
-                  placeholder="상품명을 입력하세요" value={form.productName} onChange={handleChange} />
-              </div>
-
-              <div className="form-group">
-                <label className="form-label">브랜드</label>
-                <input type="text" className="form-input" id="brandName"
-                  placeholder="브랜드명" value={form.brandName} onChange={handleChange} />
-              </div>
-
-              <div className="form-group">
-                <label className="form-label">카테고리</label>
-                <select className="form-select" id="category" value={form.category} onChange={handleChange}>
-                  <option value="">카테고리 선택</option>
-                  <option value="SHOES">신발</option>
-                  <option value="TOPS">상의</option>
-                  <option value="BOTTOMS">하의</option>
-                  <option value="OUTER">아우터</option>
-                  <option value="ACCESSORIES">악세서리</option>
-                  <option value="BAG">가방</option>
-                  <option value="ETC">기타</option>
-                </select>
-              </div>
-
-              <div className="form-group full">
-                <label className="form-label">설명</label>
-                <textarea className="form-textarea" id="description"
-                  placeholder="상품 설명을 입력하세요" value={form.description} onChange={handleChange} />
-              </div>
-
-              <div className="form-group full">
-                <label className="form-label">가격 (원)</label>
-                <input type="number" className="form-input" id="price"
-                  placeholder="0" value={form.price} onChange={handleChange} />
-              </div>
-
-              <div className="form-group full">
-                <label className="auction-check-row">
-                  <input type="checkbox" checked={isAuction} onChange={() => setIsAuction(!isAuction)} />
-                  <div className={`custom-checkbox ${isAuction ? 'checked' : ''}`} />
-                  <span className="auction-check-label">🔨 경매로 등록하기</span>
-                </label>
-              </div>
-
-              <div className={`auction-date-group ${isAuction ? 'open' : ''}`}>
-                <div className="form-group">
-                  <label className="form-label">경매 시작일</label>
-                  <input type="date" className="form-input" id="startDate"
-                    value={form.startDate} onChange={handleChange} />
-                </div>
-                <div className="form-group">
-                  <label className="form-label">경매 마감일</label>
-                  <input type="date" className="form-input" id="endDate"
-                    value={form.endDate} onChange={handleChange} />
-                </div>
-              </div>
-            </div>
-
-            <button className="modal-submit" onClick={registProduct}>등록하기</button>
+                <button className="modal-submit" onClick={registProduct}>등록하기</button>
+              </>
+            )}
           </div>
         </div>
       )}
