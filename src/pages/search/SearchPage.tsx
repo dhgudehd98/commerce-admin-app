@@ -6,7 +6,7 @@ import { autoCompletionApi, rankingApi } from '../../api/search/Search'
 // type
 import type { AutoCompletionDto, RankingDto } from '../../types/search/Search'
 // css
-  import '../../css/search/SearchPage.css'
+import '../../css/search/SearchPage.css'
 
 function SearchPage() {
   const navigate = useNavigate()
@@ -75,11 +75,19 @@ function SearchPage() {
   }
 
   const doSearch = (q?: string) => {
-    console.log('클릭 이벤트 ')
-    console.log("입력 값 : " + q);
     const query = (q ?? keyword).trim()
     if (!query) return
     navigate(`/search/result?keyword=${encodeURIComponent(query)}`)
+  }
+
+  // 날씨 배너
+  const handleWeatherSearch = () => {
+    // TODO: 날씨 기반 상품 목록 페이지로 이동
+    navigate('/search/result?weather=true')
+  }
+
+  const handleWeatherTagSearch = (tag: string) => {
+    navigate(`/search/result?keyword=${encodeURIComponent(tag)}`)
   }
 
   // 인기 검색어
@@ -180,6 +188,32 @@ function SearchPage() {
               ))}
             </ul>
           )}
+        </div>
+
+        {/* 날씨 배너 */}
+        <div className="weather-section">
+          <div className="weather-banner" onClick={handleWeatherSearch}>
+            <div className="weather-banner-left">
+              <div className="weather-icon-box">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none">
+                  <circle cx="12" cy="12" r="4" fill="currentColor" />
+                  <path
+                    d="M12 2v2M12 20v2M2 12h2M20 12h2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"
+                    stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"
+                  />
+                </svg>
+              </div>
+              <div className="weather-banner-text">
+                <span className="weather-subtitle">지금 날씨에 딱 맞는 아이템</span>
+                <span className="weather-title">지금 날씨에 맞는 상품 보기</span>
+              </div>
+            </div>
+            <svg className="weather-arrow" xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+              viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <path d="M9 18l6-6-6-6" />
+            </svg>
+          </div>
+          
         </div>
 
         {/* 인기 검색어 */}

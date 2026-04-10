@@ -27,6 +27,7 @@ export default defineConfig({
       "/search/result": { target: BACKEND_URL, changeOrigin: true, secure: false },
       "/search/autoCompletion": { target: BACKEND_URL, changeOrigin: true, secure: false },
       "/search/ranking": { target: BACKEND_URL, changeOrigin: true, secure: false },
+      "/search/weather": { target: BACKEND_URL, changeOrigin: true, secure: false },
 
       // auction
       "/auction/list": { target: BACKEND_URL, changeOrigin: true, secure: false },

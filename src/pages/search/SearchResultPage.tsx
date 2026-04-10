@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 // api
-import { searchByKeywordApi } from '../../api/search/Search'
+import { searchByKeywordApi, searchByWeatherApi  } from '../../api/search/Search'
 // type
 import type { ProductListResponseDto } from '../../types/product/Product'
 // css
@@ -12,29 +12,41 @@ function SearchResultPage() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const keyword = searchParams.get('keyword') ?? ''
+  const isWeather = searchParams.get('weather') === 'true' 
 
   const [products, setProducts] = useState<ProductListResponseDto[]>([])
   const [loading, setLoading] = useState(false)
 
   useEffect(() => {
-    const fetchResults = async () => {
-      if (!keyword) {
-        alert("검색어를 입력해주세요.");
-        return
+  const fetchResults = async () => {
+    setLoading(true)
+    try {
+      let data
+
+      if (isWeather) {
+        // 날씨 기반 상품 조회
+        data = await searchByWeatherApi('')
+      } else {
+        // 기존 키워드 검색
+        if (!keyword) {
+          alert('검색어를 입력해주세요.')
+          setLoading(false)
+          return
+        }
+        data = await searchByKeywordApi(keyword)
       }
-      setLoading(true)
-      try {
-        const data = await searchByKeywordApi(keyword)
-        setProducts(Array.isArray(data) ? data : [])
-      } catch (e) {
-        console.error('검색 결과 조회 실패', e)
-        setProducts([])
-      } finally {
-        setLoading(false)
-      }
+
+      setProducts(Array.isArray(data) ? data : [])
+    } catch (e) {
+      console.error('검색 결과 조회 실패', e)
+      setProducts([])
+    } finally {
+      setLoading(false)
     }
-    fetchResults()
-  }, [keyword])
+  }
+
+  fetchResults()
+}, [keyword, isWeather]) // isWeather 의존성 추가
 
   return (
     <div>
@@ -59,7 +71,7 @@ function SearchResultPage() {
           <div>
             <h1 className="search-result-page-title">SEARCH<span>.</span></h1>
             <p className="search-result-meta">
-              "<strong>{keyword}</strong>" 검색 결과
+              "<strong>{isWeather ? '지금 날씨에 맞는 상품' : keyword}</strong>" 검색 결과
               &nbsp;·&nbsp;
               <strong>{products.length}</strong>개
             </p>

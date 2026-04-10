@@ -27,3 +27,9 @@ export const searchByKeywordApi = async (keyword: string): Promise<ProductListRe
   return data
 }
 
+//날씨 기반 상품 추천 
+export const searchByWeatherApi = async (keyword : string): Promise<ProductListResponseDto[]> => {
+  const {data} = await api.get<ProductListResponseDto[]>('/search/weather')
+  return data;
+}
+
