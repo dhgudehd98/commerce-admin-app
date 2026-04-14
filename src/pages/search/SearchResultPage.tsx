@@ -1,10 +1,10 @@
 // react
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 // api
-import { searchByKeywordApi, searchByWeatherApi  } from '../../api/search/Search'
+import { searchByWeatherApi, searchKeywordNoOffsetApi } from '../../api/search/Search'
 // type
-import type { ProductListResponseDto } from '../../types/product/Product'
+import type { SearchResultResponseDto } from '../../types/search/Search'
 // css
 import '../../css/search/SearchResultPage.css'
 
@@ -12,31 +12,49 @@ function SearchResultPage() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const keyword = searchParams.get('keyword') ?? ''
-  const isWeather = searchParams.get('weather') === 'true' 
+  const isWeather = searchParams.get('weather') === 'true'
 
-  const [products, setProducts] = useState<ProductListResponseDto[]>([])
+  const [products, setProducts] = useState<SearchResultResponseDto[]>([])
   const [loading, setLoading] = useState(false)
+  const [hasMore, setHasMore] = useState(true)
 
-  useEffect(() => {
-  const fetchResults = async () => {
+  const lastScoreRef = useRef<number | undefined>(undefined)
+  const lastIdRef = useRef<number | undefined>(undefined)
+
+  const fetchResults = async (lastScore?: number, lastId?: number) => {
+    if (loading || !hasMore) return
     setLoading(true)
     try {
-      let data
+      let data: SearchResultResponseDto[]
 
       if (isWeather) {
-        // 날씨 기반 상품 조회
         data = await searchByWeatherApi('')
-      } else {
-        // 기존 키워드 검색
-        if (!keyword) {
-          alert('검색어를 입력해주세요.')
-          setLoading(false)
-          return
-        }
-        data = await searchByKeywordApi(keyword)
+        setProducts(data)
+        setHasMore(false)
+        return
       }
 
-      setProducts(Array.isArray(data) ? data : [])
+      if (!keyword) {
+        alert('검색어를 입력해주세요.')
+        return
+      }
+
+      data = await searchKeywordNoOffsetApi(keyword, lastScore, lastId)
+
+      if (!Array.isArray(data) || data.length === 0) {
+        setHasMore(false)
+        return
+      }
+
+      setProducts(prev => lastScore === undefined ? data : [...prev, ...data])
+
+      // 마지막 상품의 score, id 저장
+      const last = data[data.length - 1]
+      lastScoreRef.current = last.score
+      lastIdRef.current = last.id
+
+      if (data.length < 10) setHasMore(false)
+
     } catch (e) {
       console.error('검색 결과 조회 실패', e)
       setProducts([])
@@ -45,8 +63,29 @@ function SearchResultPage() {
     }
   }
 
-  fetchResults()
-}, [keyword, isWeather]) // isWeather 의존성 추가
+  // keyword / isWeather 변경 시 초기화
+  useEffect(() => {
+    lastScoreRef.current = undefined
+    lastIdRef.current = undefined
+    setProducts([])
+    setHasMore(true)
+    fetchResults(undefined, undefined)
+  }, [keyword, isWeather])
+
+  // 스크롤 감지
+  useEffect(() => {
+    const handleScroll = () => {
+      if (
+        window.innerHeight + window.scrollY >= document.body.offsetHeight - 300
+        && !loading
+        && hasMore
+      ) {
+        fetchResults(lastScoreRef.current, lastIdRef.current)
+      }
+    }
+    window.addEventListener('scroll', handleScroll)
+    return () => window.removeEventListener('scroll', handleScroll)
+  }, [loading, hasMore])
 
   return (
     <div>
@@ -85,12 +124,8 @@ function SearchResultPage() {
           </button>
         </div>
 
-        {loading && (
-          <p style={{ textAlign: 'center', padding: '40px', color: '#999990' }}>로딩 중...</p>
-        )}
-
         {/* 상품 그리드 */}
-        {!loading && products.length > 0 && (
+        {products.length > 0 && (
           <div className="search-result-product-grid">
             {products.map((product) => (
               <div
@@ -139,6 +174,11 @@ function SearchResultPage() {
           </div>
         )}
 
+        {/* 로딩 */}
+        {loading && (
+          <p style={{ textAlign: 'center', padding: '40px', color: '#999990' }}>로딩 중...</p>
+        )}
+
         {/* 검색 결과 없을 때 */}
         {!loading && products.length === 0 && (
           <div className="search-result-empty">
@@ -146,6 +186,13 @@ function SearchResultPage() {
             <p className="search-result-empty-keyword">"{keyword}"</p>
             <p>검색 결과가 없어요</p>
           </div>
+        )}
+
+        {/* 마지막 페이지 */}
+        {!hasMore && products.length > 0 && (
+          <p style={{ textAlign: 'center', padding: '20px', color: '#999990', fontSize: '0.85rem' }}>
+            모든 검색 결과를 불러왔어요
+          </p>
         )}
       </main>
     </div>
