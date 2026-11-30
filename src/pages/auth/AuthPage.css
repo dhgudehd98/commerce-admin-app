@@ -1,0 +1,142 @@
+body {
+  margin: 0;
+}
+
+.auth-page {
+  min-height: 100svh;
+  background: #f8f8f3;
+  color: #191b16;
+  font-family: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+}
+
+.auth-header {
+  padding: 20px clamp(24px, 5vw, 72px);
+  background: #fff;
+  border-bottom: 1px solid #e3e5da;
+}
+
+.auth-header a {
+  color: inherit;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -.045em;
+  text-decoration: none;
+}
+
+.auth-main {
+  display: grid;
+  justify-items: center;
+  padding: clamp(48px, 11vh, 112px) 20px 48px;
+}
+
+.auth-panel {
+  box-sizing: border-box;
+  width: min(100%, 440px);
+  padding: clamp(24px, 6vw, 44px);
+  background: #fff;
+  border: 1px solid #e3e5da;
+  border-radius: 20px;
+}
+
+.auth-panel h1 {
+  margin: 0 0 32px;
+  font-size: 32px;
+  line-height: 1.2;
+  letter-spacing: -.06em;
+}
+
+.auth-panel p {
+  margin: 0;
+}
+
+.auth-panel form {
+  display: grid;
+  gap: 20px;
+}
+
+.auth-field {
+  display: grid;
+  gap: 8px;
+}
+
+.auth-field label {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.auth-field input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 52px;
+  padding: 0 14px;
+  border: 1px solid #d9ddd0;
+  border-radius: 8px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+
+.auth-password {
+  position: relative;
+}
+
+.auth-password input {
+  padding-inline-end: 76px;
+}
+
+.auth-password button {
+  position: absolute;
+  inset-block: 4px;
+  inset-inline-end: 4px;
+  padding-inline: 10px;
+  border: 0;
+  background: transparent;
+  color: #49543b;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.auth-page :is(a, input, button):focus-visible {
+  outline: 2px solid #53643d;
+  outline-offset: 2px;
+}
+
+.auth-submit {
+  min-height: 52px;
+  border: 0;
+  border-radius: 8px;
+  background: #22291c;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.auth-submit:hover:not(:disabled) {
+  background: #37452d;
+}
+
+.auth-submit:disabled {
+  opacity: .65;
+  cursor: wait;
+}
+
+.auth-error {
+  color: #a52a29;
+  font-size: 14px;
+}
+
+.auth-footer {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid #e3e5da;
+  text-align: center;
+}
+
+.auth-footer a {
+  color: #37452d;
+  font-size: 14px;
+  font-weight: 700;
+  text-underline-offset: 3px;
+}

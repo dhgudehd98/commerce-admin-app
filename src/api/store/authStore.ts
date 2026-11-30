@@ -20,7 +20,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   getAccessToken: () => get().accessToken,
 
   refreshAccessToken: async (): Promise<string> => {
-    const res = await fetch('/auth/refresh', {
+    const res = await fetch('/api/auth/refresh', {
       method: 'POST',
       credentials: 'include',
     })
@@ -30,14 +30,15 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         throw new Error('Refresh Token is Unvalid');
     }
     const data = await res.json()
-    const newToken = data.token
+    const newToken = data.accessToken
+    if (typeof newToken !== 'string' || !newToken) throw new Error('Missing access token')
   
     set({ accessToken: newToken, nickname: data.nickname ?? null })
     return newToken
   },
 
   clear: (showAlert : boolean = false) => {
-    set({ accessToken: null })
+    set({ accessToken: null, nickname: null })
     if (showAlert){
       alert("세션이 만료되었습니다. 다시 로그인해주세요.");
     }
