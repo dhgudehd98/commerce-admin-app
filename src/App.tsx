@@ -3,13 +3,14 @@ import { useEffect, useState, useRef } from 'react'
 import { useAuthStore } from './api/store/authStore'
 
 function App() {
-    const [ready , setReady] = useState(false)
-    const refreshAccessToken = useAuthStore((state) => state.refreshAccessToken)
     const location = window.location.pathname
+    const isPublicCatalog = location === '/' || location.startsWith('/product/category/')
+    const [ready , setReady] = useState(isPublicCatalog)
+    const refreshAccessToken = useAuthStore((state) => state.refreshAccessToken)
     const called = useRef(false)
 
     useEffect(() => {
-      if (called.current) return
+      if (isPublicCatalog || called.current) return
       called.current = true
         
       const publicPaths = ['/', '/search', '/auth', '/auth/join', '/auth/logout', '/auction']
@@ -30,7 +31,7 @@ function App() {
           window.location.href = '/auth'
           setReady(true)
         })
-    }, [])
+    }, [isPublicCatalog, location, refreshAccessToken])
 
 
     if (!ready) return null;
