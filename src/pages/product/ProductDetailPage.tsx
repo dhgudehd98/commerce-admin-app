@@ -93,9 +93,9 @@ function SizeDialog({ product, imageUrl, selected, onSelect, onClose }: {
             <button className="detail-buy detail-cart-button" type="button" onClick={() => {
               setCartMessage(`샘플 장바구니에 ${selected.size} · ${delivery.label} 옵션을 담았어요.`)
             }}>장바구니 담기</button>
-            <a className="detail-buy detail-order-link" href={`/api/order/sheet/${product.variantId}?optionId=${selected.optionId}`}>
+            <Link className="detail-buy detail-order-link" to={`/checkout/${product.variantId}?optionId=${selected.optionId}`}>
               즉시 구매하기
-            </a>
+            </Link>
           </div>
         </div>
       )}
