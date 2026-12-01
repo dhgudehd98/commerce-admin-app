@@ -3,6 +3,7 @@ import AuthPage from '../pages/auth/AuthPage'
 import JoinPage from '../pages/auth/JoinPage'
 import HomePage from '../pages/home/HomePage'
 import CategoryPage from '../pages/product/CategoryPage'
+import ProductDetailPage from '../pages/product/ProductDetailPage'
 
 export function Router() {
   return (
@@ -10,6 +11,7 @@ export function Router() {
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/product/category/:category" element={<CategoryPage />} />
+        <Route path="/product/detail/:variantId" element={<ProductDetailPage />} />
         <Route path="/auth" element={<AuthPage />} />
         <Route path="/auth/join" element={<JoinPage />} />
       </Routes>

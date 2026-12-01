@@ -4,7 +4,7 @@ import { useAuthStore } from './api/store/authStore'
 
 function App() {
     const location = window.location.pathname
-    const isPublicCatalog = location === '/' || location.startsWith('/product/category/')
+    const isPublicCatalog = location === '/' || location.startsWith('/product/category/') || location.startsWith('/product/detail/')
     const [ready , setReady] = useState(isPublicCatalog)
     const refreshAccessToken = useAuthStore((state) => state.refreshAccessToken)
     const called = useRef(false)

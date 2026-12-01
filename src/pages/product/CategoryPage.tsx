@@ -68,12 +68,14 @@ function CategoryResults({ category, sort }: { category: ProductCategory; sort: 
         <ul className="storefront-grid category-grid">
           {products.map((product) => (
             <li key={product.variantId}>
-              <ProductImage product={product} />
-              <div className="storefront-product">
-                <p>{product.brandName}</p>
-                <h3>{product.variantName}</h3>
-                <strong>{priceFormatter.format(product.price)}원</strong>
-              </div>
+              <Link className="category-product-link" to={`/product/detail/${product.variantId}`}>
+                <ProductImage product={product} />
+                <div className="storefront-product">
+                  <p>{product.brandName}</p>
+                  <h3>{product.variantName}</h3>
+                  <strong>{priceFormatter.format(product.price)}원</strong>
+                </div>
+              </Link>
             </li>
           ))}
         </ul>

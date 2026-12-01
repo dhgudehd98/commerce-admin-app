@@ -51,3 +51,4 @@ export async function fetchCategoryProducts(
     imageUrl: imageUrl?.trim() || imgUrl?.trim() || null,
   }))
 }
+ 
