@@ -9,7 +9,7 @@ export default function AuthPage() {
   const navigate = useNavigate()
   const { state } = useLocation()
   const checkoutReturn = typeof state?.checkoutReturn === 'string' &&
-    /^\/(?:checkout|order\/sheet)\/[1-9]\d*\?/.test(state.checkoutReturn)
+    /^\/(?:checkout\/[1-9]\d*\?|order\/sheet\/[1-9]\d*\?|order\/complete\/[A-Za-z0-9_-]{1,100}$)/.test(state.checkoutReturn)
     ? state.checkoutReturn
     : null
   const sessionReady = useAuthStore((state) => state.sessionReady)
