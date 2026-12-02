@@ -1,0 +1,137 @@
+.saved-card-dialog {
+  box-sizing: border-box;
+  width: min(520px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 24px;
+  border: 1px solid #e7e7eb;
+  border-radius: 18px;
+  background: #fff;
+  color: #222;
+  box-shadow: 0 18px 56px rgb(0 0 0 / 14%);
+}
+
+.saved-card-dialog::backdrop {
+  background: rgb(0 0 0 / 44%);
+}
+
+.saved-card-close {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  margin: -6px 0 14px -6px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: 30px/1 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.saved-card-dialog h2 {
+  margin: 0;
+  padding: 0;
+  font-size: 22px;
+}
+
+.saved-card-dialog .saved-card-description {
+  margin: 10px 0 20px;
+  color: #626267;
+  font-size: 14px;
+}
+
+.saved-card-add {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px;
+  border: 1px solid #dddde1;
+  border-radius: 11px;
+  background: #fff;
+  color: #222;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.saved-card-add:disabled {
+  color: #666;
+  cursor: default;
+}
+
+.saved-card-list {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.saved-card-list li + li {
+  border-top: 1px solid #ececef;
+}
+
+.saved-card-list-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 4px;
+  border: 0;
+  border-radius: 8px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.saved-card-list-item:hover,
+.saved-card-close:hover,
+.saved-card-add:hover:not(:disabled) {
+  background: #f5f5f7;
+}
+
+.saved-card-badge {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 6px;
+  background: #242428;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.saved-card-info {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.saved-card-info > span {
+  color: #626267;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.saved-card-selected {
+  margin-inline-start: auto;
+  flex-shrink: 0;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: #f1f1f3;
+  font-size: 11px;
+}
+
+@media (max-width: 560px) {
+  .saved-card-dialog {
+    inset: auto 0 0;
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 20px 18px max(24px, env(safe-area-inset-bottom));
+    border-radius: 18px 18px 0 0;
+  }
+}
