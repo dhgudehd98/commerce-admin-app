@@ -20,42 +20,22 @@ api.interceptors.request.use((config: InternalAxiosRequestConfig) => {
   return config
 })
 
-// 응답 후 - 401 시 토큰 갱신 후 재시도
-let refreshing: Promise<string> | null = null
-
+// 인증 API의 응답은 각 화면에서 처리한다.
 api.interceptors.response.use(
-  (res) => res,
-  async (err: AxiosError) => {
-    const original = err.config as
-      | (InternalAxiosRequestConfig & { _retry?: boolean })
-      | undefined
+  (response) => response,
+  async (error: AxiosError) => {
+    const request = error.config as (InternalAxiosRequestConfig & { _retry?: boolean }) | undefined
+    if (error.response?.status !== 401 || !request || request._retry) throw error
 
-    if (!original) return Promise.reject(err)
-
-    if (err.response?.status === 401 && !original._retry) {
-      console.log('response : ');
-      original._retry = true
-
-      try {
-        if (!refreshing) {
-          refreshing = useAuthStore.getState().refreshAccessToken()
-        }
-        const newToken = await refreshing
-        refreshing = null
-
-        useAuthStore.getState().setAccessToken(newToken)
-
-        original.headers = original.headers ?? {}
-        original.headers.Authorization = `Bearer ${newToken}`
-        return api(original)
-      } catch (e) {
-        console.log('interceptor 실행 ');
-        refreshing = null
-        useAuthStore.getState().clear(true)
-        return Promise.reject(e)
-      }
+    request._retry = true
+    const { refreshAccessToken, getAccessToken, clear } = useAuthStore.getState()
+    const previousToken = getAccessToken()
+    try {
+      await refreshAccessToken()
+    } catch (refreshError) {
+      if (getAccessToken() === previousToken) clear()
+      throw refreshError
     }
-
-    return Promise.reject(err)
-  }
+    return api(request)
+  },
 )

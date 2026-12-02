@@ -1,11 +1,18 @@
 import { isAxiosError } from 'axios'
-import { Link } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useState, type FormEvent } from 'react'
 import { loginApi } from '../../api/auth/Auth'
 import { useAuthStore } from '../../api/store/authStore'
 import './AuthPage.css'
 
 export default function AuthPage() {
+  const navigate = useNavigate()
+  const { state } = useLocation()
+  const checkoutReturn = typeof state?.checkoutReturn === 'string' &&
+    /^\/(?:checkout|order\/sheet)\/[1-9]\d*\?/.test(state.checkoutReturn)
+    ? state.checkoutReturn
+    : null
+  const sessionReady = useAuthStore((state) => state.sessionReady)
   const nickname = useAuthStore((state) => state.nickname)
   const accessToken = useAuthStore((state) => state.accessToken)
   const [visible, setVisible] = useState(false)
@@ -14,7 +21,7 @@ export default function AuthPage() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (pending) return
+    if (pending || !sessionReady) return
 
     const form = new FormData(event.currentTarget)
     setPending(true)
@@ -31,7 +38,8 @@ export default function AuthPage() {
         return
       }
 
-      useAuthStore.setState({ accessToken: data.accessToken, nickname: data.nickName })
+      useAuthStore.getState().setSession(data.accessToken, data.nickName)
+      navigate(checkoutReturn ?? '/', { replace: true })
     } catch (error) {
       const body = isAxiosError<{ message?: string; msg?: string }>(error)
         ? error.response?.data
@@ -41,6 +49,8 @@ export default function AuthPage() {
       setPending(false)
     }
   }
+
+  if (accessToken && checkoutReturn) return <Navigate to={checkoutReturn} replace />
 
   return (
     <div className="auth-page">
@@ -72,8 +82,8 @@ export default function AuthPage() {
                   </div>
                 </div>
                 {error && <p className="auth-error" role="alert">{error}</p>}
-                <button className="auth-submit" type="submit" disabled={pending}>
-                  {pending ? '로그인 중…' : '로그인'}
+                <button className="auth-submit" type="submit" disabled={pending || !sessionReady}>
+                  {pending ? '로그인 중…' : sessionReady ? '로그인' : '로그인 상태 확인 중…'}
                 </button>
               </form>
               <div className="auth-footer"><Link to="/auth/join">회원가입</Link></div>

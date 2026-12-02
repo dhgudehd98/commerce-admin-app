@@ -3,45 +3,56 @@ import { create } from 'zustand'
 interface AuthState {
   accessToken: string | null
   nickname: string | null
-  setNickname: (nickname:string) => void
-  setAccessToken: (token: string) => void
+  sessionReady: boolean
+  setSession: (accessToken: string, nickname: string | null) => void
   getAccessToken: () => string | null
   refreshAccessToken: () => Promise<string>
-  clear: (showAlert?:boolean) => void
+  clear: () => void
 }
+
+let refreshing: Promise<string> | undefined
+let sessionVersion = 0
 
 export const useAuthStore = create<AuthState>((set, get) => ({
   accessToken: null,
   nickname: null,
+  sessionReady: false,
 
-  setAccessToken: (token: string) => set({ accessToken: token }), // 여기에서 zustand 메모리에 accessToken에 대한 값 저장 
-  setNickname : (nickname:string) => set({nickname}),
+  setSession: (accessToken, nickname) => {
+    sessionVersion++
+    set({ accessToken, nickname, sessionReady: true })
+  },
 
   getAccessToken: () => get().accessToken,
 
-  refreshAccessToken: async (): Promise<string> => {
-    const res = await fetch('/api/auth/refresh', {
+  refreshAccessToken: () => {
+    if (refreshing) return refreshing
+    const version = sessionVersion
+
+    refreshing = fetch('/api/auth/refresh', {
       method: 'POST',
       credentials: 'include',
+      signal: AbortSignal.timeout(10000),
+    }).then(async (response) => {
+      if (!response.ok) throw new Error('세션을 갱신하지 못했어요.')
+      const data = await response.json()
+      if (typeof data.accessToken !== 'string' || !data.accessToken) {
+        throw new Error('갱신 응답에 토큰이 없어요.')
+      }
+      if (sessionVersion !== version) throw new Error('로그인 상태가 변경됐어요.')
+
+      get().setSession(data.accessToken, data.nickname ?? null)
+      return data.accessToken
+    }).finally(() => {
+      refreshing = undefined
+      if (!get().sessionReady) set({ sessionReady: true })
     })
 
-    // RefreshToken에 대한값도 만료기간이 되었을 때 해당 에러 발생 
-    if(!res.ok){
-        throw new Error('Refresh Token is Unvalid');
-    }
-    const data = await res.json()
-    const newToken = data.accessToken
-    if (typeof newToken !== 'string' || !newToken) throw new Error('Missing access token')
-  
-    set({ accessToken: newToken, nickname: data.nickname ?? null })
-    return newToken
+    return refreshing
   },
 
-  clear: (showAlert : boolean = false) => {
-    set({ accessToken: null, nickname: null })
-    if (showAlert){
-      alert("세션이 만료되었습니다. 다시 로그인해주세요.");
-    }
-    window.location.href = '/auth'
+  clear: () => {
+    sessionVersion++
+    set({ accessToken: null, nickname: null, sessionReady: true })
   },
 }))
