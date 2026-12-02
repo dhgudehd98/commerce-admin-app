@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router-dom'
 import { categoryLabels, isProductCategory } from '../../api/product/category'
 import { fetchProductDetail, type ProductDetail, type ProductOption } from '../../api/product/detail'
 import '../home/HomePage.css'
+import StorefrontSession from '../auth/StorefrontSession'
 import './ProductDetailPage.css'
 
 const numberFormat = new Intl.NumberFormat('ko-KR')
@@ -295,7 +296,7 @@ export default function ProductDetailPage() {
           <Link className="storefront-brand" to="/">AI<span>Commerce</span></Link>
           <nav aria-label="고객 메뉴">
             <Link to="/#categories">카테고리</Link>
-            <Link className="storefront-login" to="/auth">로그인</Link>
+            <StorefrontSession />
           </nav>
         </div>
       </header>
