@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { ProductCategory } from '../../api/product/category'
+import StorefrontSession from '../auth/StorefrontSession'
 import './HomePage.css'
 
 const categories: { label: string; image: string; code?: ProductCategory }[] = [
@@ -49,7 +50,7 @@ export default function HomePage() {
           <a className="storefront-brand" href="/" aria-label="AI Commerce 홈">AI<span>Commerce</span></a>
           <nav aria-label="고객 메뉴">
             <a href="#categories">카테고리</a>
-            <a className="storefront-login" href="/auth">로그인</a>
+            <StorefrontSession />
           </nav>
         </div>
       </header>

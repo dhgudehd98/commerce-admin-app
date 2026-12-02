@@ -320,3 +320,38 @@
   text-decoration: underline;
   text-underline-offset: 4px;
 }
+
+.storefront-session {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.storefront-nickname {
+  max-width: clamp(52px, 15vw, 140px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+button.storefront-login {
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.storefront-session-error {
+  position: absolute;
+  z-index: 2;
+  top: 100%;
+  right: 0;
+  width: max-content;
+  max-width: min(240px, 75vw);
+  padding: 8px;
+  background: #fff;
+  color: #a52a29;
+  white-space: normal;
+}
