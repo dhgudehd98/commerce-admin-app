@@ -9,6 +9,7 @@ import {
   type ProductCategory,
 } from '../../api/product/category'
 import '../home/HomePage.css'
+import StorefrontSession from '../auth/StorefrontSession'
 import './CategoryPage.css'
 
 const pageSize = 10
@@ -105,7 +106,7 @@ export default function CategoryPage() {
           <Link className="storefront-brand" to="/">AI<span>Commerce</span></Link>
           <nav aria-label="고객 메뉴">
             <Link to="/#categories">카테고리</Link>
-            <Link className="storefront-login" to="/auth">로그인</Link>
+            <StorefrontSession />
           </nav>
         </div>
       </header>

@@ -1,8 +1,9 @@
-import axios from 'axios'
+import { api } from '../../api'
 
 export interface OrderSheetData {
   receiver: {
     name: string | null
+    email: string | null
     phone: string | null
     zipCode: string | null
     address: string | null
@@ -11,6 +12,7 @@ export interface OrderSheetData {
     deliveryRequestMessage: string | null
   }
   orderSheetProductDto: {
+    productId: number
     variantId: number
     optionId: number
     variantName: string
@@ -29,13 +31,11 @@ export interface OrderSheetData {
 }
 
 export async function fetchOrderSheet(variantId: string, optionId: string, signal: AbortSignal) {
-  const { data, headers } = await axios.get<OrderSheetData>(`/api/order/sheet/${variantId}`, {
+  const { data } = await api.get<OrderSheetData>(`/api/order/sheet/${variantId}`, {
     params: { optionId },
     headers: { Accept: 'application/json' },
     signal,
-    timeout: 10000,
   })
-  if (String(headers['content-type']).includes('text/html')) return null
   if (
     !data?.receiver || !data.orderSheetPriceDto ||
     String(data.orderSheetProductDto?.variantId) !== variantId ||

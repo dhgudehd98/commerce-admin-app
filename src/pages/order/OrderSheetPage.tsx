@@ -1,10 +1,14 @@
 import { isAxiosError } from 'axios'
-import { useEffect, useState } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { useEffect, useId, useState } from 'react'
+import { Link, Navigate, useLocation, useParams, useSearchParams } from 'react-router-dom'
+import { payWithSavedCard } from '../../api/order/payment'
 import { fetchOrderSheet, type OrderSheetData } from '../../api/order/orderSheet'
-import { hasTossPaymentKey, requestTossPayment } from '../../api/order/tossPayment'
+import { createTossWidgets, hasTossWidgetKey, requestTossPayment, type TossWidgets } from '../../api/order/tossPayment'
+import { useAuthStore } from '../../api/store/authStore'
 import { fetchProductDetail, type ProductDetail } from '../../api/product/detail'
 import '../home/HomePage.css'
+import StorefrontSession from '../auth/StorefrontSession'
+import SavedCardOptions from './SavedCardOptions'
 import './OrderSheetPage.css'
 
 const currency = new Intl.NumberFormat('ko-KR')
@@ -17,13 +21,24 @@ const methods = [
 ]
 
 function OrderSheet({ variantId, optionId }: { variantId: string; optionId: string }) {
+  const methodsId = useId()
+  const agreementId = useId()
+  const [widgets, setWidgets] = useState<TossWidgets | null>(null)
+  const [widgetError, setWidgetError] = useState('')
+  const [widgetAttempt, setWidgetAttempt] = useState(0)
+  const [params] = useSearchParams()
+  const [paymentMethod, setPaymentMethod] = useState(() => params.has('cardRegistration') ? 'SAVED_CARD' : 'TOSS')
+  const [showWidgets, setShowWidgets] = useState(() => !params.has('cardRegistration'))
+  const [savedCardId, setSavedCardId] = useState<number | null>(null)
+  const [cardResult, setCardResult] = useState<'paid' | 'unconfirmed' | null>(null)
   const [paymentPending, setPaymentPending] = useState(false)
   const [paymentError, setPaymentError] = useState('')
+  const [closeWarning, setCloseWarning] = useState('')
+  const [refreshRequired, setRefreshRequired] = useState(false)
+  const [paymentNotice, setPaymentNotice] = useState('')
   const [sheet, setSheet] = useState<OrderSheetData | null>(null)
   const [error, setError] = useState('')
   const [detail, setDetail] = useState<ProductDetail | null>(null)
-  const [preview, setPreview] = useState(false)
-  const [detailFailed, setDetailFailed] = useState(false)
   const [imageFailed, setImageFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
 
@@ -31,9 +46,7 @@ function OrderSheet({ variantId, optionId }: { variantId: string; optionId: stri
     const controller = new AbortController()
     fetchOrderSheet(variantId, optionId, controller.signal)
       .then((result) => {
-        if (controller.signal.aborted) return
-        if (result) setSheet(result)
-        else setPreview(true)
+        if (!controller.signal.aborted) setSheet(result)
       })
       .catch((error: unknown) => {
         if (controller.signal.aborted) return
@@ -45,19 +58,92 @@ function OrderSheet({ variantId, optionId }: { variantId: string; optionId: stri
       .then((result) => {
         if (!controller.signal.aborted) setDetail(result)
       })
-      .catch(() => {
-        if (!controller.signal.aborted) setDetailFailed(true)
-      })
+      .catch(() => undefined)
 
     return () => controller.abort()
   }, [variantId, optionId, attempt])
 
+  const widgetCustomerKey = sheet?.customerKey
+  const widgetAmount = sheet?.orderSheetPriceDto.paymentAmount
+
+  useEffect(() => {
+    if (!showWidgets || !widgetCustomerKey || widgetAmount === undefined || !hasTossWidgetKey) return
+
+    let active = true
+    const cleanups: (() => void | Promise<void>)[] = []
+    async function mountWidgets(customerKey: string, amount: number) {
+      const instance = await createTossWidgets(customerKey, amount)
+      if (!active) return
+      const paymentMethods = await instance.renderPaymentMethods({ selector: `#${CSS.escape(methodsId)}` })
+      if (!active) {
+        await paymentMethods.destroy()
+        return
+      }
+      cleanups.push(() => paymentMethods.destroy())
+      const agreement = await instance.renderAgreement({
+        selector: `#${CSS.escape(agreementId)}`,
+        variantKey: 'AGREEMENT',
+      })
+      if (!active) {
+        await agreement.destroy()
+        return
+      }
+      cleanups.push(() => agreement.destroy())
+      setWidgets(instance)
+    }
+
+    void mountWidgets(widgetCustomerKey, widgetAmount).catch(() => {
+      if (active) setWidgetError('토스 결제 위젯을 불러오지 못했어요.')
+    })
+
+    return () => {
+      active = false
+      for (const destroy of cleanups) void Promise.resolve().then(destroy).catch(() => undefined)
+    }
+  }, [widgetCustomerKey, widgetAmount, methodsId, agreementId, widgetAttempt, showWidgets])
+
+  async function renewOrderSheet(previous: OrderSheetData) {
+    try {
+      const next = await fetchOrderSheet(variantId, optionId, AbortSignal.timeout(10000))
+      if (!next.orderNumber || next.orderNumber === previous.orderNumber || next.customerKey !== previous.customerKey) {
+        throw new Error('새 주문번호를 확인하지 못했어요.')
+      }
+
+      if (next.orderSheetPriceDto.paymentAmount !== previous.orderSheetPriceDto.paymentAmount) {
+        setWidgets(null)
+        setWidgetError('')
+      }
+      setSheet({ ...next, receiver: previous.receiver })
+      setRefreshRequired(false)
+      setPaymentNotice('결제창을 닫았어요. 새 주문번호로 다시 결제할 수 있어요.')
+    } catch {
+      setPaymentError('결제 중단은 확인했지만 새 주문서를 불러오지 못했어요.')
+    }
+  }
+
   async function handlePayment() {
-    if (!sheet || paymentPending) return
+    if (!sheet || paymentPending || cardResult || closeWarning || refreshRequired) return
+    if (paymentMethod === 'TOSS' ? !widgets : paymentMethod !== 'SAVED_CARD' || !savedCardId) return
     setPaymentPending(true)
     setPaymentError('')
+    setPaymentNotice('')
+
     try {
-      await requestTossPayment(sheet)
+      if (paymentMethod === 'SAVED_CARD' && savedCardId) {
+        setCardResult(await payWithSavedCard(sheet, savedCardId))
+      } else if (widgets) {
+        const result = await requestTossPayment(sheet, widgets)
+        if (result.status === 'closed') {
+          setRefreshRequired(true)
+          await renewOrderSheet(sheet)
+        } else if (result.status === 'close-unconfirmed') {
+          const status = result.httpStatus
+          const reason = status === 401 ? '로그인 상태를 확인해 주세요.'
+            : status === 404 ? '로그인 상태와 주문번호를 확인해 주세요.'
+            : '기존 주문의 결제 결과를 확인해 주세요.'
+          setCloseWarning(`결제 중단을 확인하지 못했어요. ${reason} 주문번호 ${sheet.orderNumber}`)
+        }
+      }
     } catch (error) {
       const backendMessage = isAxiosError<{ message?: string }>(error) ? error.response?.data?.message : undefined
       setPaymentError(backendMessage || (error instanceof Error ? error.message : '결제 요청에 실패했어요.'))
@@ -66,52 +152,51 @@ function OrderSheet({ variantId, optionId }: { variantId: string; optionId: stri
     }
   }
 
-  const loadError = error || (preview && detailFailed ? '주문 상품을 불러오지 못했어요.' : '')
-  if (loadError) return (
+  if (error) return (
     <div className="order-card">
-      <p role="alert">{loadError}</p>
+      <p role="alert">{error}</p>
       <button type="button" onClick={() => {
         setError('')
-        setDetailFailed(false)
         setAttempt((value) => value + 1)
       }}>다시 시도</button>
     </div>
   )
-  if (!sheet && !(preview && detail)) return <p role="status">주문서를 불러오는 중이에요.</p>
+  if (!sheet) return <p role="status">주문서를 불러오는 중이에요.</p>
 
-  const option = detail?.options.find((item) => String(item.optionId) === optionId)
-  if (preview && (!option?.purchasable || detail?.status !== 'ON_SALE')) {
-    return <p className="order-card" role="alert">선택한 사이즈를 구매할 수 없어요.</p>
-  }
-
-  const receiver = sheet?.receiver
-  const prices = sheet?.orderSheetPriceDto
-  const productName = sheet?.orderSheetProductDto.variantName ?? detail?.productName
-  const productSize = sheet?.orderSheetProductDto.size ?? option?.size
-  const productPrice = sheet?.orderSheetProductDto.productPrice ?? option?.price
+  const { receiver, orderSheetProductDto: product, orderSheetPriceDto: prices } = sheet
   const images = detail?.images ?? []
   const image = (images.find(({ imageType }) => imageType === 'THUMBNAIL') ?? images[0])?.imageUrl
-  const address = [receiver?.zipCode && `[${receiver.zipCode}]`, receiver?.address, receiver?.addressDetail].filter(Boolean).join(' ')
-  const request = receiver?.deliveryRequestMessage?.trim() || (
-    receiver?.receiverMethod === 'DOOR' ? '문 앞에 놓아주세요' : '배송 요청사항 없음'
+  const address = [receiver.zipCode && `[${receiver.zipCode}]`, receiver.address, receiver.addressDetail].filter(Boolean).join(' ')
+  const request = receiver.deliveryRequestMessage?.trim() || (
+    receiver.receiverMethod === 'DOOR' ? '문 앞에 놓아주세요' : '배송 요청사항 없음'
   )
-  const paymentAvailable = !!(sheet?.customerKey && sheet.orderNumber && hasTossPaymentKey)
-  const paymentStatus = !sheet?.customerKey || !sheet.orderNumber
-    ? '주문서 데이터 연동 후 결제할 수 있어요.'
-    : !hasTossPaymentKey ? '토스 일반 결제 클라이언트 키를 확인해 주세요.' : ''
-  const amount = (value?: number) => value === undefined ? '—' : won(value)
+  const paymentAvailable = !!sheet.orderNumber && !cardResult && !closeWarning && !refreshRequired && (
+    paymentMethod === 'SAVED_CARD' ? !!savedCardId :
+      paymentMethod === 'TOSS' && !!(sheet.customerKey && widgets)
+  )
+  const paymentStatus = cardResult === 'paid'
+    ? `결제가 완료됐어요. 주문번호 ${sheet.orderNumber}`
+    : cardResult === 'unconfirmed'
+      ? `승인 여부를 확인하지 못했어요. 다시 결제하기 전에 주문번호 ${sheet.orderNumber}로 결제 내역을 확인해 주세요.`
+      : !sheet.orderNumber
+        ? '결제에 필요한 주문 정보가 없어요.'
+        : paymentMethod === 'SAVED_CARD'
+          ? (savedCardId ? '' : '결제할 저장 카드를 선택해 주세요.')
+          : !sheet.customerKey || !hasTossWidgetKey
+            ? '토스 결제 위젯 설정을 확인해 주세요.'
+            : widgetError || (!widgets ? '토스 결제수단과 약관을 불러오는 중이에요.' : '')
 
   return (
     <div className="order-layout">
       <div className="order-sections">
         <section className="order-card" aria-labelledby="order-address">
           <h2 id="order-address">배송 주소</h2>
-          {receiver ? <dl className="order-lines order-address">
-            <div><dt>받는 분</dt><dd>{receiver?.name || '미등록'}</dd></div>
-            <div><dt>연락처</dt><dd>{receiver?.phone || '미등록'}</dd></div>
+          <dl className="order-lines order-address">
+            <div><dt>받는 분</dt><dd>{receiver.name || '미등록'}</dd></div>
+            <div><dt>연락처</dt><dd>{receiver.phone || '미등록'}</dd></div>
             <div><dt>주소</dt><dd>{address || '미등록'}</dd></div>
             <div><dt>배송 요청사항</dt><dd>{request}</dd></div>
-          </dl> : <p>주문서 데이터 연동 후 수령인과 주소를 표시해요.</p>}
+          </dl>
         </section>
 
         <section className="order-card" aria-labelledby="order-product">
@@ -126,60 +211,104 @@ function OrderSheet({ variantId, optionId }: { variantId: string; optionId: stri
                 : <span>이미지 없음</span>}
             </div>
             <div>
-              <h3>{productName}</h3>
-              <p className="order-size">{productSize} 사이즈</p>
+              <h3>{product.variantName}</h3>
+              <p className="order-size">{product.size} 사이즈</p>
             </div>
-            <strong>{amount(productPrice)}</strong>
+            <strong>{won(product.productPrice)}</strong>
           </div>
         </section>
 
         <section className="order-card" aria-labelledby="order-discount">
           <h2 id="order-discount">할인 및 포인트</h2>
           <dl className="order-lines">
-            <div><dt>쿠폰 할인</dt><dd>{amount(prices?.couponAmount)}</dd></div>
-            <div><dt>포인트 사용</dt><dd>{prices ? `${currency.format(prices.pointAmount)}P` : '—'}</dd></div>
+            <div><dt>쿠폰 할인</dt><dd>{won(prices.couponAmount)}</dd></div>
+            <div><dt>포인트 사용</dt><dd>{`${currency.format(prices.pointAmount)}P`}</dd></div>
           </dl>
         </section>
 
-        <section className="order-card" aria-labelledby="order-method">
+        <section className="order-payment-section" aria-labelledby="order-method">
           <h2 id="order-method">결제 방법</h2>
-          <fieldset className="order-methods" aria-labelledby="order-method">
+          <fieldset className="order-card order-payment-choices" aria-labelledby="order-method">
             {methods.map(([value, label]) => (
-              <label key={value}>
-                <input type="radio" name="paymentMethod" value={value} defaultChecked={value === 'TOSS'} disabled={value !== 'TOSS'} />
-                <span>{label}</span>
-                {value !== 'TOSS' && <small>연동 예정</small>}
-              </label>
+              <div className="order-payment-option" key={value}>
+                <label className="order-payment-choice">
+                  <input
+                    type="radio"
+                    name="paymentMethod"
+                    value={value}
+                    checked={paymentMethod === value}
+                    disabled={value === 'SAVED_ACCOUNT' || paymentPending || !!cardResult || !!closeWarning || refreshRequired}
+                    onChange={() => {
+                      setPaymentMethod(value)
+                      if (value !== 'SAVED_CARD') setSavedCardId(null)
+                      if (value === 'TOSS') setShowWidgets(true)
+                      setPaymentError('')
+                    }}
+                  />
+                  <span>{label}</span>
+                  {value === 'SAVED_ACCOUNT' && <small>저장 계좌 조회 미지원</small>}
+                </label>
+                {value === 'SAVED_CARD' && paymentMethod === value && <SavedCardOptions sheet={sheet} onSelectCard={setSavedCardId} />}
+                {value === 'TOSS' && showWidgets && sheet.customerKey && hasTossWidgetKey && (
+                  <div className="order-toss-widget" hidden={paymentMethod !== 'TOSS'}>
+                    {!widgets && !widgetError && <p role="status">토스 결제수단을 불러오는 중이에요.</p>}
+                    <div id={methodsId} />
+                    <div id={agreementId} />
+                    {widgetError && (
+                      <>
+                        <p role="alert">{widgetError}</p>
+                        <button type="button" onClick={() => {
+                          setWidgetError('')
+                          setWidgetAttempt((value) => value + 1)
+                        }}>위젯 다시 불러오기</button>
+                      </>
+                    )}
+                  </div>
+                )}
+              </div>
             ))}
           </fieldset>
         </section>
       </div>
 
-      <section className="order-card order-summary" aria-labelledby="order-summary">
-        <h2 id="order-summary">최종 주문정보</h2>
-        <dl className="order-lines">
-          <div><dt>상품 금액</dt><dd>{amount(prices?.productTotalPrice ?? productPrice)}</dd></div>
-          <div><dt>배송비</dt><dd>{amount(prices?.deliveryPrice)}</dd></div>
-          <div><dt>쿠폰 할인</dt><dd>{amount(prices && -prices.couponAmount)}</dd></div>
-          <div><dt>포인트 사용</dt><dd>{amount(prices && -prices.pointAmount)}</dd></div>
-          <div className="order-total"><dt>총 결제금액</dt><dd>{prices ? won(prices.paymentAmount) : '확인 대기'}</dd></div>
-        </dl>
-        <button className="order-continue" type="button" disabled={!paymentAvailable || paymentPending} onClick={handlePayment} aria-describedby={paymentStatus ? 'order-payment-status' : undefined}>
-          {paymentPending ? '결제 준비 중…' : prices ? `${won(prices.paymentAmount)} · 결제하기` : '결제하기'}
-        </button>
-        {paymentStatus && <p id="order-payment-status" className="order-payment-status">{paymentStatus}</p>}
-        {paymentError && <p className="order-payment-status" role="alert">{paymentError}</p>}
-      </section>
+      <div className="order-dock">
+        <div className="storefront-width order-dock-inner">
+          <button className="order-continue" type="button" disabled={!paymentAvailable || paymentPending} onClick={handlePayment} aria-describedby={paymentStatus ? 'order-payment-status' : undefined}>
+            {cardResult === 'paid' ? '결제 완료' : paymentPending ? '결제 처리 중…' : `${won(prices.paymentAmount)} · 결제하기`}
+          </button>
+          {paymentStatus && <p id="order-payment-status" className="order-payment-status" role="status">{paymentStatus}</p>}
+          {paymentNotice && <p className="order-payment-status" role="status">{paymentNotice}</p>}
+          {(paymentError || closeWarning) && <p className="order-payment-status" role="alert">{closeWarning || paymentError}</p>}
+          {refreshRequired && !paymentPending && (
+            <button className="order-continue" type="button" onClick={async () => {
+              setPaymentPending(true)
+              setPaymentError('')
+              try {
+                await renewOrderSheet(sheet)
+              } finally {
+                setPaymentPending(false)
+              }
+            }}>새 주문서 다시 불러오기</button>
+          )}
+        </div>
+      </div>
     </div>
   )
 }
 
 export default function OrderSheetPage() {
   const { variantId = '' } = useParams()
+  const location = useLocation()
+  const sessionReady = useAuthStore((state) => state.sessionReady)
+  const accessToken = useAuthStore((state) => state.accessToken)
   const [params] = useSearchParams()
   const optionId = params.get('optionId') ?? ''
   const validVariant = /^[1-9]\d*$/.test(variantId)
   const validOrder = validVariant && /^[1-9]\d*$/.test(optionId)
+
+  if (validOrder && sessionReady && !accessToken) {
+    return <Navigate to="/auth" replace state={{ checkoutReturn: location.pathname + location.search }} />
+  }
 
   return (
     <div className="storefront checkout-storefront">
@@ -187,13 +316,16 @@ export default function OrderSheetPage() {
         <div className="storefront-width storefront-header-inner order-header">
           <Link className="storefront-brand" to="/">AI<span>Commerce</span></Link>
           <Link className="order-back" to={validVariant ? `/product/detail/${variantId}` : '/'}><span aria-hidden="true">←</span> 쇼핑 계속하기</Link>
+          <StorefrontSession />
         </div>
       </header>
       <main className="storefront-width storefront-main order-page">
         <h1>배송 및 결제</h1>
-        {validOrder
-          ? <OrderSheet key={`${variantId}:${optionId}`} variantId={variantId} optionId={optionId} />
-          : <p className="order-card" role="alert">상품과 사이즈를 선택한 뒤 다시 주문해 주세요.</p>}
+        {!validOrder && <p className="order-card" role="alert">상품과 사이즈를 선택한 뒤 다시 주문해 주세요.</p>}
+        {validOrder && !sessionReady && <p role="status">로그인 상태를 확인하는 중이에요.</p>}
+        {validOrder && sessionReady && accessToken && (
+          <OrderSheet key={`${variantId}:${optionId}`} variantId={variantId} optionId={optionId} />
+        )}
       </main>
     </div>
   )
