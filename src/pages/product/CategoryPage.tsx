@@ -8,7 +8,6 @@ import {
   type ProductCategory,
 } from '../../api/product/category'
 import '../home/HomePage.css'
-import StorefrontHeader from '../../components/StorefrontHeader'
 import { storefrontCategories } from './storefrontCategories'
 import './CategoryPage.css'
 
@@ -101,7 +100,6 @@ export default function CategoryPage() {
 
   return (
     <div className="storefront">
-      <StorefrontHeader />
       <main className="storefront-width storefront-main">
         {isProductCategory(category) ? (
           <>

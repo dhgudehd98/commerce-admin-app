@@ -39,11 +39,6 @@ function MyPageSidebar() {
 function OrdersLayout({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="storefront">
-      <header className="storefront-header">
-        <div className="storefront-width storefront-header-inner">
-          <Link className="storefront-brand" to="/">AI<span>Commerce</span></Link>
-        </div>
-      </header>
       <main className="storefront-width storefront-main customer-orders">
         <MyPageSidebar />
         <div className="customer-account-content">

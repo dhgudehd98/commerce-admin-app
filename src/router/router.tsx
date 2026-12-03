@@ -1,4 +1,5 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import StorefrontHeader from '../components/StorefrontHeader'
 import StorefrontChat from '../components/StorefrontChat'
 import AuthPage from '../pages/auth/AuthPage'
 import JoinPage from '../pages/auth/JoinPage'
@@ -13,6 +14,7 @@ import PaymentCompletePage from '../pages/order/PaymentCompletePage'
 export function Router() {
   return (
     <BrowserRouter>
+      <StorefrontHeader />
       <Routes>
         <Route element={<StorefrontChat />}>
           <Route path="/" element={<HomePage />} />

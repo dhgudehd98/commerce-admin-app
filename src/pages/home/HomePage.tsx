@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { storefrontCategories } from '../product/storefrontCategories'
-import StorefrontHeader from '../../components/StorefrontHeader'
 import './HomePage.css'
 
 const recommendations = [
@@ -26,7 +25,6 @@ export default function HomePage() {
 
   return (
     <div className="storefront">
-      <StorefrontHeader />
 
       <main className="storefront-width storefront-main">
         <section className="storefront-hero" aria-labelledby="storefront-title">

@@ -4,7 +4,6 @@ import {
   fetchBrandSuggestions, fetchRanking, fetchSearchProducts, fetchWeatherProducts,
   searchSorts, type SearchProduct, type SearchSort,
 } from '../../api/search/search'
-import StorefrontHeader from '../../components/StorefrontHeader'
 import '../home/HomePage.css'
 import './SearchPage.css'
 
@@ -269,7 +268,6 @@ export default function SearchPage() {
 
   return (
     <div className="storefront search-storefront">
-      <StorefrontHeader />
       <main className={`storefront-width storefront-main search-page${!editing && keyword ? ' search-page--results' : ''}`}>
         <SearchForm query={query} editing={editing} onQueryChange={(value) => setDraft({ keyword, value })} onSearch={search} />
         {editing && query.trim() ? null : !editing && keyword ? (

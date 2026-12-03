@@ -70,7 +70,6 @@ export default function JoinPage() {
 
   return (
     <div className="auth-page">
-      <header className="auth-header"><Link to="/">AI Commerce</Link></header>
       <main className="auth-main">
         <section className="auth-panel" aria-labelledby="join-title">
           <h1 id="join-title">{joined ? '회원가입 완료' : '회원가입'}</h1>

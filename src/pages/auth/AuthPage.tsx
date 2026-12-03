@@ -55,9 +55,6 @@ export default function AuthPage() {
 
   return (
     <div className="auth-page">
-      <header className="auth-header">
-        <a href="/">AI Commerce</a>
-      </header>
       <main className="auth-main">
         <section className="auth-panel" aria-labelledby="auth-title">
           {accessToken ? (

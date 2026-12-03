@@ -7,7 +7,6 @@ import { createTossWidgets, hasTossWidgetKey, requestTossPayment, type TossWidge
 import { useAuthStore } from '../../api/store/authStore'
 import { fetchProductDetail, type ProductDetail } from '../../api/product/detail'
 import '../home/HomePage.css'
-import StorefrontSession from '../auth/StorefrontSession'
 import SavedCardOptions from './SavedCardOptions'
 import './OrderSheetPage.css'
 
@@ -325,14 +324,10 @@ export default function OrderSheetPage() {
 
   return (
     <div className="storefront checkout-storefront">
-      <header className="storefront-header">
-        <div className="storefront-width storefront-header-inner order-header">
-          <Link className="storefront-brand" to="/">AI<span>Commerce</span></Link>
-          <Link className="order-back" to={validVariant ? `/product/detail/${variantId}` : '/'}><span aria-hidden="true">←</span> 쇼핑 계속하기</Link>
-          <StorefrontSession />
-        </div>
-      </header>
       <main className="storefront-width storefront-main order-page">
+        <Link className="order-back" to={validVariant ? `/product/detail/${variantId}` : '/'}>
+          <span aria-hidden="true">←</span> 쇼핑 계속하기
+        </Link>
         <h1>배송 및 결제</h1>
         {!validOrder && <p className="order-card" role="alert">상품과 사이즈를 선택한 뒤 다시 주문해 주세요.</p>}
         {validOrder && !sessionReady && <p role="status">로그인 상태를 확인하는 중이에요.</p>}

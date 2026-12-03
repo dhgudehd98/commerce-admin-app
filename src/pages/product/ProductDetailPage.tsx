@@ -4,7 +4,6 @@ import { Link, useParams } from 'react-router-dom'
 import { categoryLabels, isProductCategory } from '../../api/product/category'
 import { fetchProductDetail, type ProductDetail, type ProductOption } from '../../api/product/detail'
 import '../home/HomePage.css'
-import StorefrontHeader from '../../components/StorefrontHeader'
 import './ProductDetailPage.css'
 
 const numberFormat = new Intl.NumberFormat('ko-KR')
@@ -291,7 +290,6 @@ export default function ProductDetailPage() {
 
   return (
     <div className="storefront product-detail">
-      <StorefrontHeader />
       <main className="storefront-width storefront-main">
         {/^[1-9]\d*$/.test(variantId)
           ? <ProductRequest key={variantId} variantId={variantId} />
