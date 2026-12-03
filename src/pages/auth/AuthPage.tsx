@@ -12,6 +12,7 @@ export default function AuthPage() {
     /^\/(?:checkout\/[1-9]\d*\?|order\/sheet\/[1-9]\d*\?|order\/complete\/[A-Za-z0-9_-]{1,100}$)/.test(state.checkoutReturn)
     ? state.checkoutReturn
     : null
+  const returnPath = checkoutReturn ?? (state?.returnToOrders === true ? '/order/list' : null)
   const sessionReady = useAuthStore((state) => state.sessionReady)
   const nickname = useAuthStore((state) => state.nickname)
   const accessToken = useAuthStore((state) => state.accessToken)
@@ -39,7 +40,7 @@ export default function AuthPage() {
       }
 
       useAuthStore.getState().setSession(data.accessToken, data.nickName)
-      navigate(checkoutReturn ?? '/', { replace: true })
+      navigate(returnPath ?? '/', { replace: true })
     } catch (error) {
       const body = isAxiosError<{ message?: string; msg?: string }>(error)
         ? error.response?.data
@@ -50,7 +51,7 @@ export default function AuthPage() {
     }
   }
 
-  if (accessToken && checkoutReturn) return <Navigate to={checkoutReturn} replace />
+  if (accessToken && returnPath) return <Navigate to={returnPath} replace />
 
   return (
     <div className="auth-page">
