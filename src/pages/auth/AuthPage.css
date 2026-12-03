@@ -9,20 +9,6 @@ body {
   font-family: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
 }
 
-.auth-header {
-  padding: 20px clamp(24px, 5vw, 72px);
-  background: #fff;
-  border-bottom: 1px solid #e3e5da;
-}
-
-.auth-header a {
-  color: inherit;
-  font-size: 20px;
-  font-weight: 800;
-  letter-spacing: -.045em;
-  text-decoration: none;
-}
-
 .auth-main {
   display: grid;
   justify-items: center;

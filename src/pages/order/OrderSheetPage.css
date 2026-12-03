@@ -7,18 +7,11 @@
   color: var(--order-ink);
 }
 
-.checkout-storefront .storefront-header {
-  background: #fff;
-}
-
-.order-header {
-  max-width: 704px;
-}
-
-.order-header .order-back {
+.order-page .order-back {
   display: inline-flex;
   align-items: center;
   gap: 7px;
+  margin-bottom: 16px;
   color: var(--order-accent);
   font-size: 14px;
   font-weight: 650;

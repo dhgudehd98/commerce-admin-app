@@ -7,7 +7,9 @@ export default function StorefrontHeader() {
     <header className="shop-header">
       <div className="storefront-width">
         <nav className="shop-utility" aria-label="계정 메뉴">
-          {['고객센터', '마이페이지', '관심', '알림'].map((label) => (
+          <button type="button" disabled>고객센터</button>
+          <Link to="/order/list">마이페이지</Link>
+          {['관심', '알림'].map((label) => (
             <button key={label} type="button" disabled>{label}</button>
           ))}
           <StorefrontSession />

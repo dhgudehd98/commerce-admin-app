@@ -20,11 +20,6 @@ export default function PaymentCompletePage() {
 
   return (
     <div className="storefront checkout-storefront">
-      <header className="storefront-header">
-        <div className="storefront-width storefront-header-inner order-header">
-          <Link className="storefront-brand" to="/">AI<span>Commerce</span></Link>
-        </div>
-      </header>
       <main className="storefront-width storefront-main order-page">
         {!valid && <p className="order-card" role="alert">주문번호를 확인해 주세요.</p>}
         {valid && !sessionReady && <p role="status">로그인 상태를 확인하는 중이에요.</p>}
