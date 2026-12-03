@@ -62,6 +62,19 @@
   padding-block: 28px 64px;
 }
 
+.storefront-sort {
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.storefront-sort select {
+  padding: 6px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
 .storefront-hero {
   display: grid;
   grid-template-columns: 37% 63%;

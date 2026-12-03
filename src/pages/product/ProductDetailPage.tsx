@@ -4,7 +4,7 @@ import { Link, useParams } from 'react-router-dom'
 import { categoryLabels, isProductCategory } from '../../api/product/category'
 import { fetchProductDetail, type ProductDetail, type ProductOption } from '../../api/product/detail'
 import '../home/HomePage.css'
-import StorefrontSession from '../auth/StorefrontSession'
+import StorefrontHeader from '../../components/StorefrontHeader'
 import './ProductDetailPage.css'
 
 const numberFormat = new Intl.NumberFormat('ko-KR')
@@ -291,15 +291,7 @@ export default function ProductDetailPage() {
 
   return (
     <div className="storefront product-detail">
-      <header className="storefront-header">
-        <div className="storefront-width storefront-header-inner">
-          <Link className="storefront-brand" to="/">AI<span>Commerce</span></Link>
-          <nav aria-label="고객 메뉴">
-            <Link to="/#categories">카테고리</Link>
-            <StorefrontSession />
-          </nav>
-        </div>
-      </header>
+      <StorefrontHeader />
       <main className="storefront-width storefront-main">
         {/^[1-9]\d*$/.test(variantId)
           ? <ProductRequest key={variantId} variantId={variantId} />
