@@ -1,6 +1,6 @@
 import { isAxiosError } from 'axios'
 import { useEffect, useId, useState } from 'react'
-import { Link, Navigate, useLocation, useParams, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { payWithSavedCard } from '../../api/order/payment'
 import { fetchOrderSheet, type OrderSheetData } from '../../api/order/orderSheet'
 import { createTossWidgets, hasTossWidgetKey, requestTossPayment, type TossWidgets } from '../../api/order/tossPayment'
@@ -21,6 +21,7 @@ const methods = [
 ]
 
 function OrderSheet({ variantId, optionId }: { variantId: string; optionId: string }) {
+  const navigate = useNavigate()
   const methodsId = useId()
   const agreementId = useId()
   const [widgets, setWidgets] = useState<TossWidgets | null>(null)
@@ -30,7 +31,7 @@ function OrderSheet({ variantId, optionId }: { variantId: string; optionId: stri
   const [paymentMethod, setPaymentMethod] = useState(() => params.has('cardRegistration') ? 'SAVED_CARD' : 'TOSS')
   const [showWidgets, setShowWidgets] = useState(() => !params.has('cardRegistration'))
   const [savedCardId, setSavedCardId] = useState<number | null>(null)
-  const [cardResult, setCardResult] = useState<'paid' | 'unconfirmed' | null>(null)
+  const [cardResult, setCardResult] = useState(false)
   const [paymentPending, setPaymentPending] = useState(false)
   const [paymentError, setPaymentError] = useState('')
   const [closeWarning, setCloseWarning] = useState('')
@@ -130,7 +131,12 @@ function OrderSheet({ variantId, optionId }: { variantId: string; optionId: stri
 
     try {
       if (paymentMethod === 'SAVED_CARD' && savedCardId) {
-        setCardResult(await payWithSavedCard(sheet, savedCardId))
+        const result = await payWithSavedCard(sheet, savedCardId)
+        if (result === 'paid') {
+          navigate(`/order/complete/${encodeURIComponent(sheet.orderNumber)}`, { replace: true })
+        } else {
+          setCardResult(true)
+        }
       } else if (widgets) {
         const result = await requestTossPayment(sheet, widgets)
         if (result.status === 'closed') {
@@ -174,9 +180,7 @@ function OrderSheet({ variantId, optionId }: { variantId: string; optionId: stri
     paymentMethod === 'SAVED_CARD' ? !!savedCardId :
       paymentMethod === 'TOSS' && !!(sheet.customerKey && widgets)
   )
-  const paymentStatus = cardResult === 'paid'
-    ? `결제가 완료됐어요. 주문번호 ${sheet.orderNumber}`
-    : cardResult === 'unconfirmed'
+  const paymentStatus = cardResult
       ? `승인 여부를 확인하지 못했어요. 다시 결제하기 전에 주문번호 ${sheet.orderNumber}로 결제 내역을 확인해 주세요.`
       : !sheet.orderNumber
         ? '결제에 필요한 주문 정보가 없어요.'
@@ -271,10 +275,19 @@ function OrderSheet({ variantId, optionId }: { variantId: string; optionId: stri
         </section>
       </div>
 
+      {paymentPending && (
+        <div className="order-payment-overlay">
+          <div className="order-payment-loading" role="status">
+            <span className="order-payment-spinner" aria-hidden="true" />
+            <span>{refreshRequired ? '새 주문서 불러오는 중…' : '결제 진행 중…'}</span>
+          </div>
+        </div>
+      )}
+
       <div className="order-dock">
         <div className="storefront-width order-dock-inner">
           <button className="order-continue" type="button" disabled={!paymentAvailable || paymentPending} onClick={handlePayment} aria-describedby={paymentStatus ? 'order-payment-status' : undefined}>
-            {cardResult === 'paid' ? '결제 완료' : paymentPending ? '결제 처리 중…' : `${won(prices.paymentAmount)} · 결제하기`}
+            {`${won(prices.paymentAmount)} · 결제하기`}
           </button>
           {paymentStatus && <p id="order-payment-status" className="order-payment-status" role="status">{paymentStatus}</p>}
           {paymentNotice && <p className="order-payment-status" role="status">{paymentNotice}</p>}

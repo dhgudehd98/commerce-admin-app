@@ -69,3 +69,31 @@ export async function payWithSavedCard(sheet: OrderSheetData, savedCardId: numbe
   }
   return 'unconfirmed'
 }
+
+export interface PaymentResultItem {
+  orderItemId: number
+  productName: string
+  brandName: string
+  size: string | null
+  quantity: number
+  totalPrice: number
+  imageUrl: string | null
+}
+
+export interface PaymentResult {
+  orderNumber: string
+  paymentStatus: string
+  paymentMethod: string
+  amount: number
+  paidAt: string | null
+  items?: PaymentResultItem[]
+}
+
+export async function fetchPaymentResult(orderNumber: string, signal: AbortSignal) {
+  const { data } = await api.get<PaymentResult>(`/api/pay/result/${encodeURIComponent(orderNumber)}`, { signal })
+  if (data?.orderNumber !== orderNumber || typeof data.paymentStatus !== 'string' ||
+      !Number.isSafeInteger(data.amount)) {
+    throw new Error('Invalid payment result response')
+  }
+  return data
+}

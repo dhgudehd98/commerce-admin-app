@@ -89,7 +89,7 @@ export async function requestTossPayment(sheet: OrderSheetData, widgets: TossWid
     await widgets.requestPayment({
       orderId: prepared.orderNumber,
       orderName: variantName,
-      successUrl: `${window.location.origin}/api/toss/pay/success`,
+      successUrl: `${window.location.origin}/api/toss/pay/success?checkout=true`,
       failUrl,
       customerName: sheet.receiver.name || undefined,
       customerMobilePhone: sheet.receiver.phone?.replace(/\D/g, '') || undefined,
