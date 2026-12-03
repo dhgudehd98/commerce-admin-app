@@ -1,137 +1,96 @@
-import { useState, KeyboardEvent } from 'react'
-import { useNavigate, Link } from 'react-router-dom'
-import { useAuthStore } from '../../api/store/authStore'
+import { isAxiosError } from 'axios'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { useState, type FormEvent } from 'react'
 import { loginApi } from '../../api/auth/Auth'
-import '../../css/auth/AuthPage.css'
-import  axios  from 'axios'
+import { useAuthStore } from '../../api/store/authStore'
+import './AuthPage.css'
 
-function AuthPage() {
+export default function AuthPage() {
   const navigate = useNavigate()
-  const setAccessToken = useAuthStore((state) => state.setAccessToken)
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [errorMsg, setErrorMsg] = useState('')
-  const [loading, setLoading] = useState(false)
+  const { state } = useLocation()
+  const checkoutReturn = typeof state?.checkoutReturn === 'string' &&
+    /^\/(?:checkout\/[1-9]\d*\?|order\/sheet\/[1-9]\d*\?|order\/complete\/[A-Za-z0-9_-]{1,100}$)/.test(state.checkoutReturn)
+    ? state.checkoutReturn
+    : null
+  const sessionReady = useAuthStore((state) => state.sessionReady)
+  const nickname = useAuthStore((state) => state.nickname)
+  const accessToken = useAuthStore((state) => state.accessToken)
+  const [visible, setVisible] = useState(false)
+  const [pending, setPending] = useState(false)
+  const [error, setError] = useState('')
 
-  const login = async () => {
-    if (!email || !password) {
-      setErrorMsg('이메일과 비밀번호를 입력해주세요.')
-      return
-    }
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (pending || !sessionReady) return
 
-    setLoading(true)
-    setErrorMsg('')
+    const form = new FormData(event.currentTarget)
+    setPending(true)
+    setError('')
 
     try {
-      const data = await loginApi({ email, password })
+      const data = await loginApi({
+        email: String(form.get('email') ?? '').trim(),
+        passwd: String(form.get('passwd') ?? ''),
+      })
 
-      if (data.result === 'Y' && data.token) {
-        setAccessToken(data.token)
-        if(data.nickname){
-          useAuthStore.getState().setNickname(data.nickname);
-        }
-        navigate('/')
-      } else {
-        setErrorMsg(data.message ?? '로그인 중 오류가 발생했습니다.')
+      if (data.result !== 'Y' || !data.accessToken) {
+        setError(data.msg || '로그인 정보를 확인해 주세요.')
+        return
       }
-    } catch (e) {
-      if (axios.isAxiosError(e) && e.response?.data) {
-        setErrorMsg(e.response.data.message)  // 서버에서 내려온 message 사용
-      } else {
-        setErrorMsg('로그인 중 오류가 발생했습니다.')
-      }
+
+      useAuthStore.getState().setSession(data.accessToken, data.nickName)
+      navigate(checkoutReturn ?? '/', { replace: true })
+    } catch (error) {
+      const body = isAxiosError<{ message?: string; msg?: string }>(error)
+        ? error.response?.data
+        : undefined
+      setError(body?.message || body?.msg || '로그인에 실패했어요. 잠시 후 다시 시도해 주세요.')
     } finally {
-      setLoading(false)
+      setPending(false)
     }
   }
 
-  const handleKeyDown = (e: KeyboardEvent) => {
-    if (e.key === 'Enter') login()
-  }
+  if (accessToken && checkoutReturn) return <Navigate to={checkoutReturn} replace />
 
   return (
-    <div className="login-page">
-
-      {/* LEFT PANEL */}
-      <div className="left-panel">
-        <a href="/" className="brand">RAM<span>.</span></a>
-        <div className="left-content">
-          <h1 className="left-title">
-            RESALE
-            <span>AUCTION</span>
-            MARKET
-          </h1>
-          <p className="left-desc">
-            희귀 아이템부터 한정판 스니커즈까지.<br />
-            경매로 더 합리적인 가격에 거래하세요.
-          </p>
-          <div className="left-tags">
-            <span className="tag">SNEAKERS</span>
-            <span className="tag">STREETWEAR</span>
-            <span className="tag">LIMITED</span>
-            <span className="tag">AUCTION</span>
-          </div>
-        </div>
-        <div className="left-bottom">© 2026 RAM. All rights reserved.</div>
-      </div>
-
-      {/* RIGHT PANEL */}
-      <div className="right-panel">
-        <div className="login-box">
-
-          <div className="login-header">
-            <h2>SIGN IN</h2>
-            <p>계정에 로그인하여 경매에 참여하세요</p>
-          </div>
-
-          {errorMsg && (
-            <div className="alert alert-error">{errorMsg}</div>
+    <div className="auth-page">
+      <header className="auth-header">
+        <a href="/">AI Commerce</a>
+      </header>
+      <main className="auth-main">
+        <section className="auth-panel" aria-labelledby="auth-title">
+          {accessToken ? (
+            <>
+              <h1 id="auth-title">로그인 완료</h1>
+              <p role="status">{nickname ? `${nickname}님, 환영합니다.` : '로그인되었습니다.'}</p>
+            </>
+          ) : (
+            <>
+              <h1 id="auth-title">로그인</h1>
+              <form onSubmit={handleSubmit} aria-busy={pending}>
+                <div className="auth-field">
+                  <label htmlFor="auth-email">이메일</label>
+                  <input id="auth-email" name="email" type="email" autoComplete="username" placeholder="example@email.com" required />
+                </div>
+                <div className="auth-field">
+                  <label htmlFor="auth-password">비밀번호</label>
+                  <div className="auth-password">
+                    <input id="auth-password" name="passwd" type={visible ? 'text' : 'password'} autoComplete="current-password" placeholder="비밀번호 입력" required />
+                    <button type="button" onClick={() => setVisible(!visible)}>
+                      {visible ? '숨기기' : '보기'}
+                    </button>
+                  </div>
+                </div>
+                {error && <p className="auth-error" role="alert">{error}</p>}
+                <button className="auth-submit" type="submit" disabled={pending || !sessionReady}>
+                  {pending ? '로그인 중…' : sessionReady ? '로그인' : '로그인 상태 확인 중…'}
+                </button>
+              </form>
+              <div className="auth-footer"><Link to="/auth/join">회원가입</Link></div>
+            </>
           )}
-
-          <div className="form-group">
-            <label htmlFor="email">이메일</label>
-            <input
-              type="email"
-              id="email"
-              placeholder="example@email.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              onKeyDown={handleKeyDown}
-            />
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="password">비밀번호</label>
-            <input
-              type="password"
-              id="password"
-              placeholder="비밀번호를 입력하세요"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              onKeyDown={handleKeyDown}
-            />
-          </div>
-
-          <button
-            className="btn-login"
-            onClick={login}
-            disabled={loading}
-          >
-            {loading ? '로그인 중...' : '로그인'}
-          </button>
-
-          <div className="divider">또는</div>
-
-          <div className="join-link">
-            아직 계정이 없으신가요?{' '}
-            <Link to="/auth/signup">회원가입</Link>
-          </div>
-
-        </div>
-      </div>
-
+        </section>
+      </main>
     </div>
   )
 }
-
-export default AuthPage

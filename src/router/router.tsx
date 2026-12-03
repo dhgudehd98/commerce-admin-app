@@ -1,37 +1,24 @@
-import { BrowserRouter, Routes, Route, Outlet } from 'react-router-dom'
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import AuthPage from '../pages/auth/AuthPage'
-import ProductPage from '../pages/product/ProductPage'
+import JoinPage from '../pages/auth/JoinPage'
+import HomePage from '../pages/home/HomePage'
+import CategoryPage from '../pages/product/CategoryPage'
 import ProductDetailPage from '../pages/product/ProductDetailPage'
-import SearchPage from '../pages/search/SearchPage'
-import SearchResultPage from '../pages/search/SearchResultPage'
-import AuctionPage from '../pages/auction/AuctionPage'
-
-import Header from '../pages/header/HeaderPage'
-
-function Layout() {
-  return (
-    <div>
-      <Header />
-      <Outlet />
-    </div>
-  )
-}
+import OrderSheetPage from '../pages/order/OrderSheetPage'
+import PaymentCompletePage from '../pages/order/PaymentCompletePage'
 
 export function Router() {
   return (
     <BrowserRouter>
       <Routes>
-        {/* 헤더 없는 페이지 */}
+        <Route path="/" element={<HomePage />} />
+        <Route path="/product/category/:category" element={<CategoryPage />} />
+        <Route path="/product/detail/:variantId" element={<ProductDetailPage />} />
+        <Route path="/checkout/:variantId" element={<OrderSheetPage />} />
+        <Route path="/order/sheet/:variantId" element={<OrderSheetPage />} />
+        <Route path="/order/complete/:orderNumber" element={<PaymentCompletePage />} />
         <Route path="/auth" element={<AuthPage />} />
-        <Route path="/search" element={<SearchPage />} />
-        <Route path="/search/result" element={<SearchResultPage />} />
-
-        {/* 헤더 있는 페이지 */}
-        <Route element={<Layout />}>
-          <Route path="/" element={<ProductPage />} />
-          <Route path="/product" element={<ProductDetailPage />} />
-          <Route path="/auction" element={<AuctionPage />} />
-        </Route>
+        <Route path="/auth/join" element={<JoinPage />} />
       </Routes>
     </BrowserRouter>
   )

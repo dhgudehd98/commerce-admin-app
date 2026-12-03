@@ -1,39 +1,13 @@
+import { useEffect } from 'react'
 import { Router } from './router/router'
-import { useEffect, useState, useRef } from 'react'
 import { useAuthStore } from './api/store/authStore'
 
 function App() {
-    const [ready , setReady] = useState(false)
-    const refreshAccessToken = useAuthStore((state) => state.refreshAccessToken)
-    const location = window.location.pathname
-    const called = useRef(false)
+  useEffect(() => {
+    const { sessionReady, refreshAccessToken } = useAuthStore.getState()
+    if (!sessionReady) void refreshAccessToken().catch(() => undefined)
+  }, [])
 
-    useEffect(() => {
-      if (called.current) return
-      called.current = true
-        
-      const publicPaths = ['/', '/search', '/auth', '/auth/join', '/auth/logout', '/auction']
-      const isPublic = publicPaths.some(path => location === path)
-        || location.startsWith('/search')
-        || location.startsWith('/product')
-        
-      refreshAccessToken()
-        .then(() => {
-          setReady(true)
-        })
-        .catch(() => {
-          if (isPublic) {
-            setReady(true) 
-            return
-          }
-          alert('세션이 만료되었습니다. 다시 로그인해주세요.')
-          window.location.href = '/auth'
-          setReady(true)
-        })
-    }, [])
-
-
-    if (!ready) return null;
   return <Router />
 }
 

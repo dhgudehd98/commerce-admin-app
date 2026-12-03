@@ -1,7 +1,8 @@
-import { api } from './../../api'
 import axios from 'axios'
-import { useAuthStore } from '../store/authStore'
+import { api } from '../../api'
 import type {
+  JoinRequestDto,
+  JoinResponseDto,
   LoginRequestDto,
   LoginResponseDto,
   LogoutResponseDto
@@ -9,18 +10,17 @@ import type {
 
 // 로그인
 export const loginApi = async (body: LoginRequestDto): Promise<LoginResponseDto> => {
-  const { data } = await api.post<LoginResponseDto>('/auth/login', body)
+  const { data } = await axios.post<LoginResponseDto>('/api/auth/login', body, { withCredentials: true, timeout: 10000 })
   return data
 }
 
 // 로그아웃 
 export const logoutApi = async (): Promise<LogoutResponseDto> => {
-  const accessToken = useAuthStore.getState().getAccessToken()
-  const { data } = await axios.post<LogoutResponseDto>('/auth/logout', {}, {
-    withCredentials: true,
-    headers: {
-      Authorization: `Bearer ${accessToken}`  // 로그아웃 시 , refresh 안되게 Header 값 직접 설정 
-    }
-  })
+  const { data } = await api.post<LogoutResponseDto>('/api/auth/logout')
+  return data
+}
+
+export const joinApi = async (body: JoinRequestDto): Promise<JoinResponseDto> => {
+  const { data } = await axios.post<JoinResponseDto>('/api/auth/join', body, { timeout: 10000 })
   return data
 }
