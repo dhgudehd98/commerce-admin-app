@@ -2,6 +2,7 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import AuthPage from '../pages/auth/AuthPage'
 import JoinPage from '../pages/auth/JoinPage'
 import HomePage from '../pages/home/HomePage'
+import SearchPage from '../pages/search/SearchPage'
 import CategoryPage from '../pages/product/CategoryPage'
 import ProductDetailPage from '../pages/product/ProductDetailPage'
 import OrderSheetPage from '../pages/order/OrderSheetPage'
@@ -12,6 +13,8 @@ export function Router() {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<HomePage />} />
+        <Route path="/search" element={<SearchPage />} />
+        <Route path="/search/result" element={<SearchPage />} />
         <Route path="/product/category/:category" element={<CategoryPage />} />
         <Route path="/product/detail/:variantId" element={<ProductDetailPage />} />
         <Route path="/checkout/:variantId" element={<OrderSheetPage />} />

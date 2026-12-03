@@ -1,27 +1,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import type { ProductCategory } from '../../api/product/category'
-import StorefrontSession from '../auth/StorefrontSession'
+import { storefrontCategories } from '../product/storefrontCategories'
+import StorefrontHeader from '../../components/StorefrontHeader'
 import './HomePage.css'
-
-const categories: { label: string; image: string; code?: ProductCategory }[] = [
-  { label: '지금 인기', image: 'graphic-long-sleeve' },
-  { label: '신발', code: 'SHOES', image: 'ivory-sneaker' },
-  { label: '상의', code: 'CONSULTATION', image: 'navy-sweatshirt' },
-  { label: '하의', code: 'BOTTOMS', image: 'charcoal-pants' },
-  { label: '아우터', code: 'OUTER', image: 'olive-jacket' },
-  { label: '바람막이', image: 'track-windbreaker' },
-  { label: '숏패딩', image: 'black-puffer' },
-  { label: '경량패딩', image: 'light-puffer' },
-  { label: '부츠', image: 'lace-up-boot' },
-  { label: '스니커즈', image: 'suede-sneaker' },
-  { label: '겨울 슬리퍼', image: 'suede-slipper' },
-  { label: '니트', image: 'knit-cardigan' },
-  { label: '데님', image: 'blue-jeans' },
-  { label: '가방', image: 'nylon-bag' },
-  { label: '액세서리', code: 'ACCESSORIES', image: 'wool-scarf' },
-  { label: '비니', code: 'HAT', image: 'orange-beanie' },
-]
 
 const recommendations = [
   { brand: 'Court Archive', name: '코트 로우 스니커즈', price: 89000, image: 'ivory-sneaker' },
@@ -45,15 +26,7 @@ export default function HomePage() {
 
   return (
     <div className="storefront">
-      <header className="storefront-header">
-        <div className="storefront-width storefront-header-inner">
-          <a className="storefront-brand" href="/" aria-label="AI Commerce 홈">AI<span>Commerce</span></a>
-          <nav aria-label="고객 메뉴">
-            <a href="#categories">카테고리</a>
-            <StorefrontSession />
-          </nav>
-        </div>
-      </header>
+      <StorefrontHeader />
 
       <main className="storefront-width storefront-main">
         <section className="storefront-hero" aria-labelledby="storefront-title">
@@ -67,7 +40,7 @@ export default function HomePage() {
 
         <section id="categories" className="storefront-categories" aria-label="상품 카테고리">
           <ul>
-            {categories.map(({ label, image, code }) => {
+            {storefrontCategories.map(({ label, image, code }) => {
               const tile = (
                 <>
                   <img src={`/storefront/catalog/${image}.webp`} alt="" width="144" height="144" />

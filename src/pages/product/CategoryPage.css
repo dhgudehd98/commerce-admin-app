@@ -1,28 +1,40 @@
 .category-tabs {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 26px;
+  gap: clamp(20px, 3vw, 38px);
+  overflow-x: auto;
+  border-bottom: 1px solid #eee;
+  margin-bottom: 16px;
 }
 
-.category-tabs a {
-  border: 1px solid #dedad0;
-  border-radius: 99px;
-  padding: 8px 14px;
+.category-tabs a,
+.category-tab-unavailable {
+  flex: none;
+  padding: 10px 2px 12px;
+  border-bottom: 2px solid transparent;
+  font-size: 16px;
+  white-space: nowrap;
+}
+
+.category-tab-unavailable {
+  color: #737373;
+}
+
+.category-tabs a:focus-visible {
+  outline-offset: -2px;
 }
 
 .category-tabs a[aria-current="page"] {
-  background: #292b22;
-  border-color: #292b22;
-  color: white;
+  border-bottom-color: currentColor;
+  font-weight: 700;
 }
 
-.category-heading h1 {
-  margin: 0;
-  font-size: clamp(24px, 3vw, 36px);
+.category-heading {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 16px;
+  font-size: 14px;
 }
 
-.category-heading select,
 .category-actions button {
   background: white;
   border: 1px solid #dedad0;
@@ -49,7 +61,7 @@
   aspect-ratio: 1;
   object-fit: contain;
   border-radius: 8px;
-  background: #f8f8f5;
+  background: #fff;
 }
 
 .category-grid img {

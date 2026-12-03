@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import {
-  categoryLabels,
   fetchCategoryProducts,
   isProductCategory,
   type CategoryProduct,
@@ -9,7 +8,8 @@ import {
   type ProductCategory,
 } from '../../api/product/category'
 import '../home/HomePage.css'
-import StorefrontSession from '../auth/StorefrontSession'
+import StorefrontHeader from '../../components/StorefrontHeader'
+import { storefrontCategories } from './storefrontCategories'
 import './CategoryPage.css'
 
 const pageSize = 10
@@ -101,26 +101,22 @@ export default function CategoryPage() {
 
   return (
     <div className="storefront">
-      <header className="storefront-header">
-        <div className="storefront-width storefront-header-inner">
-          <Link className="storefront-brand" to="/">AI<span>Commerce</span></Link>
-          <nav aria-label="고객 메뉴">
-            <Link to="/#categories">카테고리</Link>
-            <StorefrontSession />
-          </nav>
-        </div>
-      </header>
+      <StorefrontHeader />
       <main className="storefront-width storefront-main">
         {isProductCategory(category) ? (
           <>
             <nav className="category-tabs" aria-label="상품 카테고리">
-              {Object.entries(categoryLabels).map(([code, label]) => (
-                <Link key={code} to={`/product/category/${code}`} aria-current={code === category ? 'page' : undefined}>{label}</Link>
+              <span className="category-tab-unavailable">전체</span>
+              {storefrontCategories.filter(({ label }) => label !== '지금 인기').map(({ code, label }) => (
+                code ? (
+                  <Link key={label} to={`/product/category/${code}`} aria-current={code === category ? 'page' : undefined}>{label}</Link>
+                ) : (
+                  <span key={label} className="category-tab-unavailable">{label}</span>
+                )
               ))}
             </nav>
-            <div className="storefront-section-head category-heading">
-              <h1>{categoryLabels[category]}</h1>
-              <label>정렬 <select value={sort} onChange={(event) => {
+            <div className="category-heading">
+              <label className="storefront-sort">정렬 <select value={sort} onChange={(event) => {
                 setParams(event.target.value === 'price' ? { sort: 'price' } : {})
               }}>
                 <option value="default">기본순</option>

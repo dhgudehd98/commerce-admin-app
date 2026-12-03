@@ -1,0 +1,103 @@
+.shop-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: #fff;
+  border-bottom: 1px solid #eee;
+  color: #222;
+}
+
+.shop-utility,
+.shop-navigation {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: clamp(10px, 2.3vw, 28px);
+  white-space: nowrap;
+}
+
+.shop-utility {
+  min-height: 32px;
+  font-size: 12px;
+}
+
+.shop-header-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 58px;
+  gap: 16px;
+}
+
+.shop-header button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.shop-header button:disabled {
+  color: #737373;
+}
+
+.shop-header button:not(:disabled) {
+  cursor: pointer;
+}
+
+.shop-header .storefront-nickname {
+  display: none;
+}
+
+.shop-navigation {
+  font-size: 16px;
+}
+
+.shop-navigation [aria-current='page'] {
+  font-weight: 700;
+}
+
+.shop-icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 32px;
+}
+
+.shop-icon svg {
+  width: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+
+#categories {
+  scroll-margin-top: 105px;
+}
+
+@media (max-width: 460px) {
+  .shop-header > .storefront-width {
+    width: calc(100% - 24px);
+  }
+
+  .shop-header .storefront-brand {
+    font-size: 18px;
+  }
+
+  .shop-header-main {
+    gap: 8px;
+  }
+
+  .shop-navigation {
+    gap: 8px;
+    font-size: 12px;
+  }
+
+  .shop-icon {
+    width: 20px;
+  }
+
+  .shop-icon svg {
+    width: 19px;
+  }
+}
