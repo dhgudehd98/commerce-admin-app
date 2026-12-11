@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { categoryLabels, isProductCategory } from '../../api/product/category'
 import { fetchProductDetail, type ProductDetail, type ProductOption } from '../../api/product/detail'
+import { useAuthStore } from '../../api/store/authStore'
 import '../home/HomePage.css'
 import './ProductDetailPage.css'
 
@@ -256,11 +257,14 @@ function ProductContent({ product }: { product: ProductDetail }) {
 }
 
 function ProductRequest({ variantId }: { variantId: string }) {
+  const sessionReady = useAuthStore((state) => state.sessionReady)
   const [product, setProduct] = useState<ProductDetail | null>(null)
   const [error, setError] = useState('')
   const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
+    if (!sessionReady) return
+
     const controller = new AbortController()
     fetchProductDetail(variantId, controller.signal).then((result) => {
       if (!controller.signal.aborted) setProduct(result)
@@ -270,7 +274,7 @@ function ProductRequest({ variantId }: { variantId: string }) {
       setError(message || '상품 정보를 불러오지 못했어요.')
     })
     return () => controller.abort()
-  }, [variantId, attempt])
+  }, [variantId, attempt, sessionReady])
 
   if (error) return (
     <div className="detail-message">

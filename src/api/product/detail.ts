@@ -1,4 +1,4 @@
-import axios from 'axios'
+import { api } from '../../api'
 
 export interface ProductOption {
   optionId: number
@@ -26,7 +26,7 @@ export interface ProductDetail {
 }
 
 export async function fetchProductDetail(variantId: string, signal: AbortSignal) {
-  const { data } = await axios.get<ProductDetail>(`/api/product/detail/${variantId}`, {
+  const { data } = await api.get<ProductDetail>(`/api/product/detail/${variantId}`, {
     signal,
     timeout: 10000,
   })

@@ -5,8 +5,10 @@ export interface CustomerOrderDetail {
   orderNumber: string
   orderStatus: string
   orderedAt: string
+  reviewWriteAvailable: boolean
   outboundStatus: string | null
   product: {
+    orderItemId: number | null
     variantId: number | null
     optionId: number | null
     productName: string | null
