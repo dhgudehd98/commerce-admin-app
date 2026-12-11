@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { fetchCustomerOrderDetail, type CustomerOrderDetail } from '../../api/order/orderDetail'
 import { fetchCustomerOrders, type CustomerOrder } from '../../api/order/orderList'
+import ReviewWriteForm from './ReviewWriteForm'
 import { useAuthStore } from '../../api/store/authStore'
 import '../home/HomePage.css'
 import './CustomerOrdersPage.css'
@@ -200,7 +201,13 @@ function OrderDetail({ order }: { order: CustomerOrderDetail }) {
           ) : (
             <button className="customer-order-product-action" type="button" disabled>상품 상세</button>
           )}
-          <button className="customer-order-product-action" type="button" disabled>리뷰 작성</button>
+          {order.reviewWriteAvailable ? (
+            <Link className="customer-order-product-action" to={`/order/${encodeURIComponent(order.orderNumber)}/review`}>
+              리뷰 작성
+            </Link>
+          ) : (
+            <button className="customer-order-product-action" type="button" disabled>리뷰 작성</button>
+          )}
         </div>
       </section>
       <section>
@@ -235,7 +242,7 @@ function OrderDetail({ order }: { order: CustomerOrderDetail }) {
   )
 }
 
-function OrderDetailContent({ orderNumber }: { orderNumber: string }) {
+function OrderDetailContent({ orderNumber, review }: { orderNumber: string; review: boolean }) {
   const [order, setOrder] = useState<CustomerOrderDetail | null>(null)
   const [failed, setFailed] = useState(false)
 
@@ -249,17 +256,17 @@ function OrderDetailContent({ orderNumber }: { orderNumber: string }) {
 
   if (failed) return <p role="alert">주문 상세를 불러오지 못했어요.</p>
   if (!order) return <p role="status">주문 상세를 불러오는 중이에요.</p>
-  return <OrderDetail order={order} />
+  return review ? <ReviewWriteForm order={order} /> : <OrderDetail order={order} />
 }
 
-export function CustomerOrderDetailPage() {
+export function CustomerOrderDetailPage({ review = false }: { review?: boolean }) {
   const { orderNumber } = useParams()
   const accessToken = useAuthStore((state) => state.accessToken)
 
   return (
-    <OrdersLayout title="주문 상세">
+    <OrdersLayout title={review ? "리뷰 작성" : "주문 상세"}>
       {accessToken
-        ? orderNumber && <OrderDetailContent key={orderNumber} orderNumber={orderNumber} />
+        ? orderNumber && <OrderDetailContent key={`${orderNumber}:${review}`} orderNumber={orderNumber} review={review} />
         : <p>로그인한 뒤 주문 상세를 볼 수 있어요.</p>}
       <Link to="/order/list">내 주문 목록으로 돌아가기 ›</Link>
     </OrdersLayout>
