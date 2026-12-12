@@ -11,6 +11,7 @@ export const categoryLabels = {
 
 export type ProductCategory = keyof typeof categoryLabels
 export type CategorySort = 'default' | 'price'
+export type CategorySelection = ProductCategory | 'ALL'
 
 export interface CategoryProduct {
   variantId: number
@@ -31,14 +32,16 @@ export function isProductCategory(value: string): value is ProductCategory {
 }
 
 export async function fetchCategoryProducts(
-  category: ProductCategory,
+  category: CategorySelection,
   sort: CategorySort,
   cursor: CategoryProduct | null,
   signal: AbortSignal,
+  subCategory?: string,
 ) {
   const { data } = await axios.get<CategoryProductResponse[]>(`/api/product/category/${category}`, {
     params: {
       sort: sort === 'price' ? sort : undefined,
+      subCategory,
       lastId: cursor?.variantId,
       lastPrice: sort === 'price' ? cursor?.price : undefined,
     },
