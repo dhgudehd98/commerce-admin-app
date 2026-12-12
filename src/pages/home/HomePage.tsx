@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { storefrontCategories } from '../product/storefrontCategories'
+import { homeCategoryTiles } from '../product/storefrontCategories'
 import './HomePage.css'
 
 const recommendations = [
@@ -38,17 +38,28 @@ export default function HomePage() {
 
         <section id="categories" className="storefront-categories" aria-label="상품 카테고리">
           <ul>
-            {storefrontCategories.map(({ label, image, code }) => {
+            {homeCategoryTiles.map(({ label, image, imageUrl, to }) => {
+              const fallbackImage = `/storefront/catalog/${image}.webp`
               const tile = (
                 <>
-                  <img src={`/storefront/catalog/${image}.webp`} alt="" width="144" height="144" />
+                  <img
+                    src={imageUrl ?? fallbackImage}
+                    alt=""
+                    width="144"
+                    height="144"
+                    loading="lazy"
+                    referrerPolicy="no-referrer"
+                    onError={({ currentTarget }) => {
+                      if (currentTarget.getAttribute('src') !== fallbackImage) currentTarget.src = fallbackImage
+                    }}
+                  />
                   <span>{label}</span>
                 </>
               )
               return (
                 <li key={label}>
-                  {code ? (
-                    <Link to={`/product/category/${code}`} aria-label={code === 'HAT' ? '비니 및 모자 상품 보기' : undefined}>
+                  {to ? (
+                    <Link to={to}>
                       {tile}
                     </Link>
                   ) : tile}

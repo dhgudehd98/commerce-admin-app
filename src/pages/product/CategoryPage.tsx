@@ -5,10 +5,10 @@ import {
   isProductCategory,
   type CategoryProduct,
   type CategorySort,
-  type ProductCategory,
+  type CategorySelection,
 } from '../../api/product/category'
 import '../home/HomePage.css'
-import { storefrontCategories } from './storefrontCategories'
+import { storefrontCategories, storefrontSubCategories } from './storefrontCategories'
 import './CategoryPage.css'
 
 const pageSize = 10
@@ -22,7 +22,11 @@ function ProductImage({ product }: { product: CategoryProduct }) {
   return <img src={product.imageUrl} alt={product.variantName} loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(true)} />
 }
 
-function CategoryResults({ category, sort }: { category: ProductCategory; sort: CategorySort }) {
+function CategoryResults({ category, sort, subCategory }: {
+  category: CategorySelection
+  sort: CategorySort
+  subCategory?: string
+}) {
   const [products, setProducts] = useState<CategoryProduct[]>([])
   const [cursor, setCursor] = useState<CategoryProduct | null>(null)
   const [attempt, setAttempt] = useState(0)
@@ -32,7 +36,7 @@ function CategoryResults({ category, sort }: { category: ProductCategory; sort: 
 
   useEffect(() => {
     const controller = new AbortController()
-    fetchCategoryProducts(category, sort, cursor, controller.signal)
+    fetchCategoryProducts(category, sort, cursor, controller.signal, subCategory)
       .then((result) => {
         if (controller.signal.aborted) return
         setProducts((previous) => cursor ? [...previous, ...result] : result)
@@ -44,7 +48,7 @@ function CategoryResults({ category, sort }: { category: ProductCategory; sort: 
       })
 
     return () => controller.abort()
-  }, [category, sort, cursor, attempt])
+  }, [category, sort, cursor, attempt, subCategory])
 
   useEffect(() => {
     const element = sentinel.current
@@ -97,14 +101,24 @@ export default function CategoryPage() {
   const { category = '' } = useParams()
   const [params, setParams] = useSearchParams()
   const sort = params.get('sort') === 'price' ? 'price' : 'default'
+  const subCategories = isProductCategory(category) ? storefrontSubCategories[category] ?? [] : []
+  const subCategory = subCategories.find(({ code }) => code === params.get('subCategory'))?.code
+
+  function selectSubCategory(code?: string) {
+    if (code === subCategory) return
+    const next = new URLSearchParams(params)
+    if (code) next.set('subCategory', code)
+    else next.delete('subCategory')
+    setParams(next)
+  }
 
   return (
     <div className="storefront">
       <main className="storefront-width storefront-main">
-        {isProductCategory(category) ? (
+        {category === 'ALL' || isProductCategory(category) ? (
           <>
             <nav className="category-tabs" aria-label="상품 카테고리">
-              <span className="category-tab-unavailable">전체</span>
+              <Link to="/product/category/ALL" aria-current={category === 'ALL' ? 'page' : undefined}>전체</Link>
               {storefrontCategories.filter(({ label }) => label !== '지금 인기').map(({ code, label }) => (
                 code ? (
                   <Link key={label} to={`/product/category/${code}`} aria-current={code === category ? 'page' : undefined}>{label}</Link>
@@ -113,15 +127,40 @@ export default function CategoryPage() {
                 )
               ))}
             </nav>
+            {subCategories.length > 0 && (
+              <ul className="subcategory-strip" aria-label="서브 카테고리">
+                {subCategories.map(({ code, label, imageUrl }) => (
+                  <li key={code}>
+                    <button type="button" aria-pressed={code === subCategory} onClick={() => selectSubCategory(code)}>
+                      <img src={imageUrl} alt="" loading="lazy" referrerPolicy="no-referrer" />
+                      <span>{label}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
             <div className="category-heading">
+              {subCategory && (
+                <button type="button" className="subcategory-clear" onClick={() => selectSubCategory()}>
+                  전체 보기
+                </button>
+              )}
               <label className="storefront-sort">정렬 <select value={sort} onChange={(event) => {
-                setParams(event.target.value === 'price' ? { sort: 'price' } : {})
+                const next = new URLSearchParams(params)
+                if (event.target.value === 'price') next.set('sort', 'price')
+                else next.delete('sort')
+                setParams(next)
               }}>
                 <option value="default">기본순</option>
                 <option value="price">높은 가격순</option>
               </select></label>
             </div>
-            <CategoryResults key={`${category}:${sort}`} category={category} sort={sort} />
+            <CategoryResults
+              key={`${category}:${sort}:${subCategory ?? ''}`}
+              category={category}
+              sort={sort}
+              subCategory={subCategory}
+            />
           </>
         ) : <h1>카테고리를 찾을 수 없어요.</h1>}
       </main>
