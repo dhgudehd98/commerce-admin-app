@@ -10,6 +10,7 @@ export const operations = [
   { path: '/admin/payment/compensation', title: '결제 보상 내역' },
   { path: '/admin/transaction/history', title: 'PG 거래 조회' },
   { path: '/admin/batch', title: '배치 실행 내역' },
+  { path: '/admin/cluster-evaluation', title: '회원 군집 평가' },
 ]
 
 export const orderColumns: Column[] = [

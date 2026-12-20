@@ -15,6 +15,7 @@ import AdminLayout from '../pages/admin/AdminLayout'
 import AdminDashboard from '../pages/admin/AdminDashboard'
 import { AdminOrders, AdminPayments } from '../pages/admin/AdminLists'
 import AdminTransactions from '../pages/admin/AdminTransactions'
+import AdminCluster from '../pages/admin/AdminCluster'
 import AdminBatch from '../pages/admin/AdminBatch'
 
 function StorefrontLayout() {
@@ -32,6 +33,7 @@ export function Router() {
           <Route path="payment/cancel" element={<AdminPayments kind={1} />} />
           <Route path="payment/compensation" element={<AdminPayments kind={2} />} />
           <Route path="transaction/history" element={<AdminTransactions />} />
+          <Route path="cluster-evaluation" element={<AdminCluster />} />
           <Route path="batch" element={<AdminBatch />} />
         </Route>
         <Route element={<StorefrontLayout />}>
