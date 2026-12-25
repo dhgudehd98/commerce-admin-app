@@ -160,6 +160,10 @@
 }
 
 .storefront-recommendations {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 20px 8px;
   border-top: 1px solid #eee;
   padding-top: 30px;
 }
@@ -172,6 +176,7 @@
   margin-bottom: 20px;
 }
 
+.storefront-recommendations h2,
 .storefront-section-head h2 {
   margin: 0;
   font-size: clamp(24px, 3vw, 32px);
@@ -208,17 +213,71 @@
   background: #f4f4f4;
 }
 
-.storefront-slider {
+.storefront-recommendations > :is(ul, p, .recommendation-message) {
+  grid-column: 1 / -1;
+}
+
+.recommendation-message {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 36px 16px;
+  background: #f6f6f2;
+  border-radius: 12px;
+  font-size: 15px;
+  text-align: center;
+  word-break: keep-all;
+}
+
+.storefront .recommendation-message :is(a, button) {
+  padding: 10px 18px;
+  border: none;
+  border-radius: 8px;
+  background: #272921;
+  color: white;
+  font: inherit;
+  cursor: pointer;
+}
+
+.recommendation-card {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.recommendation-card:hover h3 {
+  text-decoration: underline;
+}
+
+.recommendation-image {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  background: #f6f6f2;
+  color: #625f56;
+  font-size: 13px;
+  border-radius: 10px;
   overflow: hidden;
 }
 
-.storefront-track {
-  display: flex;
-  transition: transform 320ms ease;
+.recommendation-image img {
+  mix-blend-mode: multiply;
+}
+
+.recommendation-image span {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 5px 9px;
+  background: #272921;
+  color: white;
+  font-weight: 700;
+  border-radius: 6px;
 }
 
 .storefront-grid {
-  flex: 0 0 100%;
   grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 
@@ -252,12 +311,6 @@
 
 .storefront-product strong {
   margin-top: 4px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .storefront-track {
-    transition: none;
-  }
 }
 
 @media (max-width: 740px) {

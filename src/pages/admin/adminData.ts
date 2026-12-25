@@ -1,5 +1,5 @@
 export type Row = Record<string, unknown>
-export type Column = [label: string, field: string, style?: 'money' | 'status' | 'time']
+export type Column = [label: string, field: string, style?: 'money' | 'status' | 'time' | 'compensation']
 export type Page = { content: Row[]; number: number; totalPages: number; totalElements: number }
 
 export const operations = [
@@ -10,6 +10,7 @@ export const operations = [
   { path: '/admin/payment/compensation', title: '결제 보상 내역' },
   { path: '/admin/transaction/history', title: 'PG 거래 조회' },
   { path: '/admin/batch', title: '배치 실행 내역' },
+  { path: '/admin/cluster-evaluation', title: '회원 군집 평가' },
 ]
 
 export const orderColumns: Column[] = [
@@ -22,7 +23,7 @@ export const paymentColumns: Column[][] = [
   [
     ['결제 ID', 'paymentId'], ['주문번호', 'orderNumber'], ['주문자', 'memberName'],
     ['결제 요청 금액', 'amount', 'money'], ['결제 방법', 'paymentMethodLabel'], ['결제 상태', 'paymentStatus', 'status'],
-    ['보상 대상', 'compensationRequired'], ['생성 시각', 'createdAt', 'time'], ['승인 반영 시각', 'paidAt', 'time'],
+    ['보상 대상', 'compensationRequired', 'compensation'], ['생성 시각', 'createdAt', 'time'], ['승인 반영 시각', 'paidAt', 'time'],
   ],
   [
     ['취소 ID', 'paymentCancellationId'], ['주문번호', 'orderNumber'], ['주문자', 'memberName'],

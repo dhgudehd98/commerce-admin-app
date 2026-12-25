@@ -141,6 +141,8 @@
 .admin-main th { background: #f8fafc; color: #475467; white-space: nowrap; }
 .admin-number { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .admin-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; background: #edf2f8; color: #344054; white-space: nowrap; }
+.admin-badge[data-compensation="true"] { background: #fff1e2; color: #a33d00; font-weight: 700; }
+.admin-badge[data-compensation="false"] { background: #f2f4f7; color: #475467; }
 .admin-badge:is([data-status="PAID"], [data-status="COMPLETED"], [data-status="MATCHED"], [data-status="SUCCESS"]) { background: #eaf8ef; color: #166534; }
 .admin-badge:is([data-status="FAILED"], [data-status="CANCEL_FAILED"], [data-status="MISMATCHED"]) { background: #ffefeb; color: #b42318; }
 .admin-empty { text-align: center; color: #667085; }
@@ -163,4 +165,49 @@
 @media (max-width: 640px) {
   .admin-metrics--amount, .admin-metrics--work, .admin-shortcuts, .admin-detail-grid { grid-template-columns: 1fr; }
   .admin-presets { margin-left: 0; }
+}
+
+/* 회원 군집 평가 */
+#cluster-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  min-width: 0;
+  scroll-margin-top: 16px;
+}
+#cluster-detail:empty { margin-block: -12px; }
+#cluster-detail .admin-detail-fields { margin: 0; padding: 0 16px 16px; }
+.cluster-history .admin-table-scroll, .cluster-scores { white-space: nowrap; }
+.cluster-history .admin-table-scroll { max-height: 420px; }
+.cluster-history :is(th, td):last-child {
+  position: sticky;
+  right: 0;
+  background: #f8fafc;
+  box-shadow: -1px 0 var(--admin-border);
+}
+.cluster-history td:nth-child(4) { max-width: 340px; white-space: normal; overflow-wrap: anywhere; }
+.cluster-chart { display: block; width: 100%; min-width: 580px; max-height: 320px; fill: #475467; font-size: 12px; }
+.cluster-best { background: #eff4ff; color: #175cd3; font-weight: 700; }
+.cluster-maps { margin-top: 12px; }
+.cluster-maps .admin-table-scroll { max-height: 540px; }
+.cluster-maps :is(td, th) { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cluster-maps th:first-child { position: sticky; left: 0; text-align: left; }
+.cluster-maps thead { position: sticky; top: 0; z-index: 1; }
+.cluster-maps small { display: block; }
+.cluster-form { display: grid; gap: 12px; padding: 16px; }
+.cluster-form .admin-toolbar { padding: 0; justify-content: space-between; }
+.cluster-form textarea {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 10px;
+  font: inherit;
+  border: 1px solid #cfd8e6;
+  border-radius: 6px;
+  resize: vertical;
+}
+.cluster-form [role="alert"] { color: #b42318; }
+.cluster-form [role="status"] { color: #166534; }
+@media (max-width: 1100px) {
+  .cluster-maps { grid-template-columns: minmax(0, 1fr); }
 }

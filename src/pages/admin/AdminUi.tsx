@@ -19,7 +19,9 @@ export function AdminTable({ columns, rows, action, actionLabel = '상세', labe
             {columns.map(([name, field, style]) => (
               <td key={name} className={style === 'money' ? 'admin-number' : undefined}>
                 {style === 'status' ? <span className="admin-badge" data-status={row[field]}>{display(row[field + 'Label'] ?? row[field])}</span>
-                  : display(row[field], style)}
+                  : style === 'compensation' && typeof row[field] === 'boolean'
+                    ? <span className="admin-badge" data-compensation={row[field]}>{row[field] ? '대상' : '비대상'}</span>
+                    : display(row[field], style)}
               </td>
             ))}
             {action && <td><button type="button" onClick={() => action(row)}>{actionLabel}</button></td>}
