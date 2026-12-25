@@ -141,6 +141,8 @@
 .admin-main th { background: #f8fafc; color: #475467; white-space: nowrap; }
 .admin-number { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .admin-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; background: #edf2f8; color: #344054; white-space: nowrap; }
+.admin-badge[data-compensation="true"] { background: #fff1e2; color: #a33d00; font-weight: 700; }
+.admin-badge[data-compensation="false"] { background: #f2f4f7; color: #475467; }
 .admin-badge:is([data-status="PAID"], [data-status="COMPLETED"], [data-status="MATCHED"], [data-status="SUCCESS"]) { background: #eaf8ef; color: #166534; }
 .admin-badge:is([data-status="FAILED"], [data-status="CANCEL_FAILED"], [data-status="MISMATCHED"]) { background: #ffefeb; color: #b42318; }
 .admin-empty { text-align: center; color: #667085; }
